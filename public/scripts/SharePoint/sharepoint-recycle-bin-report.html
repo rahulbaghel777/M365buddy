@@ -1,18 +1,143 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SharePoint Recycle Bin Report PowerShell Script | M365Buddy</title>
-<meta name="description" content="Download a PnP PowerShell script to report first-stage and second-stage SharePoint Online Recycle Bin item counts and sizes by site collection.">
+<meta name="description" content="Download a PnP PowerShell script that reports first-stage and second-stage SharePoint Online Recycle Bin item counts and size estimates by site collection.">
 <link rel="canonical" href="https://m365buddy.com/scripts/SharePoint/sharepoint-recycle-bin-report.html">
-<meta property="og:type" content="website"><meta property="og:site_name" content="M365Buddy"><meta property="og:title" content="SharePoint Recycle Bin Report PowerShell Script | M365Buddy"><meta property="og:description" content="Report first-stage and second-stage SharePoint Online Recycle Bin item counts and sizes by site collection."><meta property="og:url" content="https://m365buddy.com/scripts/SharePoint/sharepoint-recycle-bin-report.html"><meta name="twitter:card" content="summary">
+<meta property="og:type" content="website"><meta property="og:site_name" content="M365Buddy">
+<meta property="og:title" content="SharePoint Recycle Bin Report PowerShell Script | M365Buddy">
+<meta property="og:description" content="Report first-stage and second-stage SharePoint Online Recycle Bin item counts and size estimates by site collection.">
+<meta property="og:url" content="https://m365buddy.com/scripts/SharePoint/sharepoint-recycle-bin-report.html"><meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"SharePoint Online Recycle Bin Report","programmingLanguage":"PowerShell","codeRepository":"https://github.com/rahulbaghel777/M365buddy","url":"https://m365buddy.com/scripts/SharePoint/sharepoint-recycle-bin-report.html"}</script>
-<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/m365-common.css?v=20261028-6">
-<style>*{box-sizing:border-box}body{margin:0;background:#f7faff;color:#263b5c;font:14px/1.6 "Segoe UI",Arial,sans-serif}.page{max-width:1100px;margin:25px auto;padding:0 18px}.panel{background:#fff;border:1px solid #d7e1ee;border-radius:12px;padding:21px;margin-bottom:15px;box-shadow:0 2px 12px rgba(20,55,95,.05)}h1{font-size:30px;line-height:1.2;color:#071a3d;margin:8px 0}.muted{color:#617492}.eyebrow{color:#0878ee;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btn{display:inline-flex;padding:9px 13px;border:1px solid #cbd9e8;border-radius:8px;color:#203653;font-weight:750;font-size:12px;background:#fff}.primary{background:#0878ee;color:#fff;border-color:#0878ee}.dark{background:#102544;color:#fff;border-color:#102544}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.warn{padding:13px;background:#fffbeb;border:1px solid #f5d28b;border-radius:8px;margin:12px 0}pre{max-height:560px;overflow:auto;background:#0b1830;color:#e2e8f0;padding:15px;border-radius:8px;font:12px/1.55 Consolas,monospace}.status{font-size:12px;color:#617492;margin-top:8px}li{margin:6px 0}@media(max-width:650px){.grid{grid-template-columns:1fr}h1{font-size:25px}}</style></head><body>
-<header class="m365-header"><div class="m365-header-inner"><nav class="m365-nav" aria-label="Main navigation"><a href="/" data-nav="home">Home</a><a href="/articles/" data-nav="articles">Articles</a><a href="/scripts/" data-nav="scripts">Scripts</a><a href="/community/" data-nav="community">Community</a></nav><div class="m365-search"><span class="m365-search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span><input type="search" data-m365-search placeholder="Search M365Buddy..." autocomplete="off"></div><a class="m365-brand" href="/">M365<span>Buddy</span></a></div></header>
-<main class="page"><section class="panel"><div class="eyebrow">PnP.PowerShell · SharePoint Online · Reporting</div><h1>SharePoint Online Recycle Bin Report</h1><p class="muted">Tenant-wide first-stage and second-stage Recycle Bin counts and size estimates, summarized by site collection.</p><div class="actions"><a class="btn primary" href="/scripts/SharePoint/SharePoint-RecycleBin-Report.ps1" download>Download PowerShell Script</a><a class="btn dark" href="/M365buddy-script-editor.html?script=%2Fscripts%2FSharePoint%2FSharePoint-RecycleBin-Report.ps1">Open in Script Editor</a><a class="btn" href="/articles/sharepoint-recycle-bin-report.html">Read the guide</a><button class="btn" id="copy">Copy script</button></div><div class="status" id="status">Loading published PowerShell source…</div></section>
-<section class="panel"><h2>Report output</h2><div class="grid"><div><b>First-stage Recycle Bin</b><p class="muted">Item count and summed size.</p></div><div><b>Second-stage Recycle Bin</b><p class="muted">Item count and summed size.</p></div><div><b>Site information</b><p class="muted">Site name, URL, template and creation date.</p></div><div><b>Execution status</b><p class="muted">Success/failure per site with error details.</p></div></div></section>
-<section class="panel"><h2>Prerequisites and permissions</h2><div class="warn"><b>Important:</b> The identity used by <code>Get-PnPRecycleBinItem</code> must be a Site Collection Administrator (or site collection owner) on every site queried. The SharePoint Administrator role alone is not sufficient. See the <a href="https://pnp.github.io/powershell/cmdlets/Get-PnPRecycleBinItem.html" target="_blank" rel="noopener noreferrer">official PnP cmdlet requirements</a>.</div><ul><li>PowerShell 7.2 or later and PnP.PowerShell.</li><li>An Entra ID app configured for certificate authentication and the required approved permissions.</li><li>Update tenant name, tenant admin URL, client ID and certificate path in the script.</li><li>OneDrive personal sites are excluded by default. Private/shared Teams channel site collections are included when returned by tenant site enumeration.</li><li>Run a pilot and validate sample results before using tenant-wide totals.</li></ul></section>
-<section class="panel"><h2>Published PowerShell source</h2><pre id="code">Loading…</pre></section>
-<section class="panel"><h2>Operational notes</h2><ul><li>Read-only: no content is restored or permanently deleted.</li><li>Sizes are sums of the returned Recycle Bin item <code>Size</code> values; treat them as administrative estimates, not billing-grade measurements.</li><li>Sites without the required site collection administrator access are marked Failed and do not silently contribute zero to totals.</li><li>Large sites and tenants may take time and may encounter throttling. Review the CSV Status and Error columns before publishing a tenant-wide total.</li><li>Do not purge content based only on size. Review retention, legal hold, investigation and business recovery requirements first.</li></ul><p>References: <a href="https://pnp.github.io/powershell/cmdlets/Get-PnPRecycleBinItem.html">Get-PnPRecycleBinItem</a> · <a href="https://pnp.github.io/powershell/cmdlets/Get-PnPTenantSite.html">Get-PnPTenantSite</a></p></section></main>
-<footer style="max-width:1100px;margin:0 auto;padding:18px;color:#617492;font-size:12px;text-align:center;border-top:1px solid #d7e1ee"><a href="/about/creator/">Rahul Baghel</a> · M365Buddy · <a href="/scripts/">All scripts</a></footer>
-<script src="/assets/m365-search-index.js?v=20261210-1"></script><script src="/assets/m365-global-search.js?v=20261028-5"></script><script>
-(async function(){const code=document.getElementById("code"),status=document.getElementById("status"),url="/scripts/SharePoint/SharePoint-RecycleBin-Report.ps1";let source="";try{const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);source=await r.text();if(!source.trim()||/<html[\s>]/i.test(source.slice(0,500)))throw new Error("URL did not return PowerShell source.");code.textContent=source;status.textContent="Published script loaded successfully.";}catch(e){code.textContent="Unable to load the published script. "+e.message;status.textContent="Script source unavailable. Use Download instead.";return;}document.getElementById("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(source);status.textContent="Script copied to clipboard.";}catch(e){status.textContent="Clipboard access blocked. Use Download instead.";}});})();
-</script></body></html>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261022"><link rel="stylesheet" href="/assets/m365-common.css?v=20261028-6">
+<style>
+
+/* M365Buddy shared header - same proportions and alignment as established pages */
+.m365-header{height:62px;background:linear-gradient(105deg,#07346f,#0873c9);position:sticky;top:0;z-index:100;color:#fff}
+.m365-header-inner{height:100%;max-width:1400px;margin:auto;padding:0 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,min(38vw,520px)) minmax(0,1fr);gap:24px;align-items:center}
+.m365-nav{display:flex;align-items:center;gap:2px;justify-self:start;min-width:0}
+.m365-nav a{display:flex;align-items:center;min-height:36px;padding:0 11px;border-radius:8px;color:#fff!important;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.m365-nav a:hover,.m365-nav a.active{background:rgba(255,255,255,.12)}
+.m365-search{position:relative;width:100%;max-width:520px;justify-self:center;min-width:0}
+.m365-search input{display:block;width:100%;height:36px;border:1px solid rgba(255,255,255,.42);border-radius:9px;background:rgba(255,255,255,.07);color:#fff;padding:0 12px 0 42px;outline:0;font-size:12px}
+.m365-search input::placeholder{color:#e3effb}
+.m365-search input:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.m365-search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);display:block;width:17px;height:17px;max-width:17px;max-height:17px;color:#fff;pointer-events:none;line-height:0}
+.m365-search-icon svg{display:block;width:17px;height:17px;max-width:17px;max-height:17px}
+.m365-brand{justify-self:end;color:#fff!important;text-decoration:none;font-size:23px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
+.m365-brand span{color:#9bd3ff}
+@media(max-width:900px){.m365-header{height:auto;padding:7px 0}.m365-header-inner{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:0 14px}.m365-nav{grid-column:1;grid-row:1;flex-wrap:wrap;gap:1px}.m365-nav a{min-height:34px;padding:0 7px;font-size:12px}.m365-brand{grid-column:2;grid-row:1;font-size:18px}.m365-search{grid-column:1/-1;grid-row:2;width:100%;max-width:none;justify-self:stretch}}
+@media(max-width:420px){.m365-nav a{padding:0 5px;font-size:11px}.m365-brand{font-size:17px}}
+*{box-sizing:border-box}body{margin:0;background:#f7faff;color:#263b5c;font:13px/1.55 "Segoe UI",Arial,sans-serif}
+.page{max-width:1050px;margin:20px auto;padding:0 18px}.card{background:#fff;border:1px solid #d7e1ee;border-radius:11px;padding:18px;box-shadow:0 2px 10px rgba(20,55,95,.07);margin-bottom:12px}
+h1{font-size:25px;color:#071a3d;margin:8px 0}h2{font-size:15px;color:#071a3d;margin:0 0 8px}.muted{color:#617492;font-size:12px}
+.tag{display:inline-block;padding:3px 7px;border-radius:6px;background:#edf6ff;border:1px solid #c9e0fa;color:#0878ee;font-size:9.5px}
+.btn{display:inline-flex;margin-top:9px;border:1px solid #d7e1ee;border-radius:6px;padding:7px 10px;font-size:11px;font-weight:750;color:#263b5c;background:#fff;cursor:pointer}
+.primary{background:#0878ee;color:#fff;border-color:#0878ee}.dark{background:#172033;color:#fff;border-color:#172033}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.code{max-height:560px;overflow:auto;background:#0b1830;color:#e2e8f0;padding:12px;border-radius:8px;font:11px/1.55 Consolas,monospace;white-space:pre}
+.warn{padding:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;margin:10px 0}
+.status{font-size:11px;color:#617492;margin-top:8px}li{margin:5px 0}
+.layout{max-width:1400px;margin:18px auto;display:grid;grid-template-columns:220px minmax(0,1fr) 210px;gap:18px;padding:0 18px;align-items:start}
+.page{max-width:none;margin:0;padding:0;min-width:0}
+.side{position:sticky;top:78px;height:max-content;background:#fff;border:1px solid #d7e1ee;border-radius:10px;padding:12px;box-shadow:0 2px 10px rgba(20,55,95,.07)}
+.side b{display:block;color:#4d6380;font-size:10px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.side a{display:block;padding:6px 8px;color:#617492;font-size:11.5px;border-radius:7px;text-decoration:none}.side a:hover{background:#f1f7ff;color:#0878ee}
+.side hr{border:0;border-top:1px solid #edf1f6;margin:10px 0}
+footer{max-width:none;margin:24px 0 0;padding:18px 0 28px;border-top:1px solid #d7e1ee;text-align:center;color:#617492;font:12px/1.5 "Segoe UI",Arial,sans-serif}
+@media(max-width:1150px){.layout{grid-template-columns:minmax(0,1fr) 200px}.side.left{display:none}}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side.right{display:none}}
+@media(max-width:650px){.grid{grid-template-columns:1fr}h1{font-size:23px}.layout{display:block;margin:12px auto;padding:0 12px}.card{padding:15px}}
+</style>
+</head>
+<body>
+<header class="m365-header"><div class="m365-header-inner">
+<nav class="m365-nav" aria-label="Main navigation"><a href="/" data-nav="home">Home</a><a href="/articles/" data-nav="articles">Articles</a><a href="/scripts/" data-nav="scripts">Scripts</a><a href="/community/" data-nav="community">Community</a></nav>
+<div class="m365-search"><span class="m365-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span><input type="search" data-m365-search placeholder="Search M365Buddy..." autocomplete="off" aria-label="Search M365Buddy"></div>
+<a class="m365-brand" href="/">M365<span>Buddy</span></a></div></header>
+
+<div class="layout">
+<aside class="side left"><b>All Articles</b>
+<a href="/articles/sharepoint-online-site-inventory.html">SharePoint Online Site Inventory</a>
+<a href="/articles/entra-id-pnp-certificate-authentication.html">Entra ID Certificate Authentication</a>
+<a href="/articles/sharepoint-storage-management.html">SharePoint Storage Management</a>
+<a href="/articles/sharepoint-site-lifecycle.html">SharePoint Site Lifecycle Management</a>
+<a href="/articles/sharepoint-version-management.html">SharePoint Version Management</a>
+<a href="/articles/sharepoint-recycle-bin-report.html">SharePoint Recycle Bin Report</a>
+<a href="/articles/powershell-report-delivery-microsoft-graph.html">PowerShell + Microsoft Graph Email</a></aside>
+<main class="page" id="top">
+<section class="card"><span class="tag">PnP.PowerShell · SharePoint Online · Reporting</span>
+<h1>SharePoint Online Recycle Bin Report</h1>
+<p class="muted">Tenant-wide first-stage and second-stage Recycle Bin counts and size estimates, summarized by enumerated site collection.</p>
+<div class="actions">
+<a class="btn primary" href="/scripts/SharePoint/SharePoint-RecycleBin-Report.ps1" download>Download PowerShell Script</a>
+<a class="btn dark" href="/M365buddy-script-editor.html?script=%2Fscripts%2FSharePoint%2FSharePoint-RecycleBin-Report.ps1">Open in Script Editor</a>
+<a class="btn" href="/articles/sharepoint-recycle-bin-report.html">Read the guide</a>
+<button class="btn" id="copy" type="button">Copy script</button>
+</div><div class="status" id="status" role="status" aria-live="polite">Loading published PowerShell source…</div></section>
+
+<section class="card" id="output"><h2>Report output</h2><div class="grid">
+<div><b>First-stage Recycle Bin</b><p class="muted">Item count and summed size estimate.</p></div>
+<div><b>Second-stage Recycle Bin</b><p class="muted">Item count and summed size estimate.</p></div>
+<div><b>Site information</b><p class="muted">Site name, URL, template and creation date.</p></div>
+<div><b>Execution status</b><p class="muted">Success or failure per site, with error details.</p></div>
+</div></section>
+
+<section class="card" id="prerequisites"><h2>Prerequisites and permissions</h2>
+<div class="warn"><b>Permission note:</b> PnP documents <code>Get-PnPRecycleBinItem</code> as requiring Site Collection Administrator access. A tenant-wide SharePoint application permission such as <code>Sites.FullControl.All</code> covers every site; <code>Sites.Selected</code> requires explicit site grants. Validate the application permission metadata and tenant site enumeration in a pilot.</div>
+<ul><li>PowerShell 7.2 or later and PnP.PowerShell.</li><li>Entra ID app registration using certificate-based app-only authentication.</li><li>SharePoint API application permission <code>Sites.FullControl.All</code> with admin consent, and access required for tenant site enumeration.</li><li>Update the tenant, Client ID, PFX path and password placeholder in the script before running.</li><li>OneDrive personal sites are excluded by default; review which site collections are returned by tenant enumeration.</li></ul>
+</section>
+
+<section class="card" id="source"><h2>Published PowerShell source</h2><pre class="code" id="code">Loading…</pre></section>
+
+<section class="card" id="notes"><h2>Operational notes</h2><ul>
+<li>Read-only: no content is restored or permanently deleted.</li>
+<li>Sizes are sums of the returned Recycle Bin item <code>Size</code> values; treat them as administrative estimates, not billing-grade measurements.</li>
+<li>Failed sites have blank metrics and an error message; they are not counted as zero.</li>
+<li>Large tenants may take time and can encounter throttling or transient errors.</li>
+<li>Do not purge content based only on size. Review retention, legal hold, investigation and business recovery requirements first.</li>
+</ul>
+<p>References: <a href="https://pnp.github.io/powershell/cmdlets/Get-PnPRecycleBinItem.html" target="_blank" rel="noopener noreferrer">Get-PnPRecycleBinItem</a> · <a href="https://pnp.github.io/powershell/cmdlets/Get-PnPTenantSite.html" target="_blank" rel="noopener noreferrer">Get-PnPTenantSite</a> · <a href="https://pnp.github.io/powershell/articles/determinepermissions.html" target="_blank" rel="noopener noreferrer">PnP permission guidance</a></p>
+</section>
+</main>
+<aside class="side right"><b>On this page</b>
+<a href="#top">Overview</a><a href="#output">Report output</a><a href="#prerequisites">Prerequisites and permissions</a><a href="#source">Published PowerShell source</a><a href="#notes">Operational notes</a>
+<hr>
+<b>Related resources</b><a href="/articles/sharepoint-storage-management.html">SharePoint Storage Management</a><a href="/articles/sharepoint-version-management.html">SharePoint Version Management</a><a href="/scripts/">PowerShell Script Library</a><a href="/about/creator/">About the creator</a></aside>
+</div>
+<footer><a href="/about/creator/">Rahul Baghel</a> · M365Buddy · <a href="/scripts/">All scripts</a></footer>
+<script src="/assets/m365-search-index.js?v=20261210-1"></script>
+<script src="/assets/m365-global-search.js?v=20261028-5"></script>
+<script>
+(async function(){
+  "use strict";
+  const code=document.getElementById("code");
+  const status=document.getElementById("status");
+  const copy=document.getElementById("copy");
+  const url="/scripts/SharePoint/SharePoint-RecycleBin-Report.ps1";
+  let source="";
+  try{
+    const response=await fetch(url,{cache:"no-store"});
+    if(!response.ok) throw new Error("HTTP "+response.status);
+    source=await response.text();
+    if(!source.trim() || /<html[\s>]/i.test(source.slice(0,500))) throw new Error("The URL did not return PowerShell source.");
+    code.textContent=source;
+    status.textContent="Published script loaded successfully.";
+  }catch(error){
+    code.textContent="Unable to load the published script. "+error.message;
+    status.textContent="Script source unavailable. Use Download instead.";
+    copy.disabled=true;
+    return;
+  }
+  copy.addEventListener("click",async()=>{
+    try{
+      await navigator.clipboard.writeText(source);
+      status.textContent="Script copied to clipboard.";
+    }catch(error){
+      status.textContent="Clipboard access blocked. Use Download instead.";
+    }
+  });
+})();
+</script>
+</body></html>
