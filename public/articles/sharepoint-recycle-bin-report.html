@@ -1,21 +1,133 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SharePoint Online Recycle Bin Size Report with PnP PowerShell | M365Buddy</title>
-<meta name="description" content="Generate a tenant-wide SharePoint Online Recycle Bin report with PnP PowerShell. Measure first-stage and second-stage item counts and sizes by site collection.">
-<link rel="canonical" href="https://m365buddy.com/articles/sharepoint-recycle-bin-report.html"><meta property="og:type" content="article"><meta property="og:site_name" content="M365Buddy"><meta property="og:title" content="SharePoint Online Recycle Bin Size Report with PnP PowerShell | M365Buddy"><meta property="og:description" content="Generate a tenant-wide SharePoint Online Recycle Bin report with PnP PowerShell."><meta property="og:url" content="https://m365buddy.com/articles/sharepoint-recycle-bin-report.html"><meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SharePoint Online Recycle Bin Size Report with PnP PowerShell","description":"Generate a tenant-wide SharePoint Online Recycle Bin report with PnP PowerShell, including first-stage and second-stage usage by site collection.","url":"https://m365buddy.com/articles/sharepoint-recycle-bin-report.html","datePublished":"2026-12-10","dateModified":"2026-12-10","author":{"@type":"Person","name":"Rahul Baghel","url":"https://m365buddy.com/about/creator/"},"publisher":{"@type":"Organization","name":"M365Buddy","url":"https://m365buddy.com/"}}</script>
-<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/m365-common.css?v=20261028-6"><style>*{box-sizing:border-box}body{margin:0;color:#263b5c;background:#f7faff;font:14px/1.7 "Segoe UI",Arial,sans-serif}.layout{max-width:1180px;margin:24px auto;padding:0 18px;display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:16px}.article,.side{background:#fff;border:1px solid #d7e1ee;border-radius:12px;padding:23px;box-shadow:0 2px 12px rgba(20,55,95,.05)}h1{font-size:31px;line-height:1.2;color:#071a3d;margin:9px 0}h2{font-size:20px;color:#071a3d;margin:27px 0 8px}h3{font-size:15px;color:#071a3d}a{color:#0878ee;text-decoration:none}.muted{color:#617492}.eyebrow{color:#0878ee;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em}.call{padding:13px 15px;border:1px solid #bfdbfe;background:#eff6ff;border-radius:9px;margin:14px 0}.warn{padding:13px 15px;border:1px solid #f5d28b;background:#fffbeb;border-radius:9px;margin:14px 0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.btn{display:inline-block;border:1px solid #cbd9e8;border-radius:7px;padding:8px 12px;font-size:12px;font-weight:750}.btn.primary{background:#0878ee;color:#fff;border-color:#0878ee}li{margin:6px 0}code{font:12px Consolas,monospace;background:#edf2f7;padding:2px 4px;border-radius:4px}.side a{display:block;padding:7px 0;border-bottom:1px solid #edf2f7;font-size:12px}@media(max-width:850px){.layout{grid-template-columns:1fr}.side{order:-1}}@media(max-width:600px){h1{font-size:25px}.article,.side{padding:17px}}</style></head><body>
-<header class="m365-header"><div class="m365-header-inner"><nav class="m365-nav" aria-label="Main navigation"><a href="/" data-nav="home">Home</a><a href="/articles/" data-nav="articles">Articles</a><a href="/scripts/" data-nav="scripts">Scripts</a><a href="/community/" data-nav="community">Community</a></nav><div class="m365-search"><span class="m365-search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span><input type="search" data-m365-search placeholder="Search M365Buddy..." autocomplete="off"></div><a class="m365-brand" href="/">M365<span>Buddy</span></a></div></header>
-<div class="layout"><article class="article"><div class="eyebrow">SharePoint Online · PowerShell · Reporting</div><h1>How to Generate a Tenant-Wide SharePoint Online Recycle Bin Size Report</h1><p class="muted">By <a href="/about/creator/"><b>Rahul Baghel</b></a> · December 10, 2026 · Intermediate</p>
-<p>Deleted content still occupies a place in the SharePoint recovery process. When investigating storage consumption, site growth or recovery activity, administrators often need to know how much content is sitting in the Recycle Bin—and which site collections account for it. A useful report separates the first-stage and second-stage Recycle Bin, counts the returned items, and makes access failures visible.</p>
+<meta name="description" content="Generate a SharePoint Online Recycle Bin report with PnP PowerShell certificate authentication. Report first-stage and second-stage item counts and size estimates by site collection.">
+<link rel="canonical" href="https://m365buddy.com/articles/sharepoint-recycle-bin-report.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="M365Buddy">
+<meta property="og:title" content="SharePoint Online Recycle Bin Size Report with PnP PowerShell | M365Buddy">
+<meta property="og:description" content="Generate a SharePoint Online Recycle Bin report with PnP PowerShell certificate authentication.">
+<meta property="og:url" content="https://m365buddy.com/articles/sharepoint-recycle-bin-report.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SharePoint Online Recycle Bin Size Report with PnP PowerShell","description":"Generate a SharePoint Online Recycle Bin report with PnP PowerShell certificate authentication.","url":"https://m365buddy.com/articles/sharepoint-recycle-bin-report.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://m365buddy.com/articles/sharepoint-recycle-bin-report.html"},"articleSection":"SharePoint Online","author":{"@type":"Person","name":"Rahul Baghel","url":"https://m365buddy.com/about/creator/"},"publisher":{"@type":"Organization","name":"M365Buddy","url":"https://m365buddy.com/"}}</script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261022">
+<link rel="stylesheet" href="/assets/m365-common.css?v=20261028-6">
+<style>
+
+/* M365Buddy shared header - same proportions and alignment as established pages */
+.m365-header{height:62px;background:linear-gradient(105deg,#07346f,#0873c9);position:sticky;top:0;z-index:100;color:#fff}
+.m365-header-inner{height:100%;max-width:1400px;margin:auto;padding:0 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,min(38vw,520px)) minmax(0,1fr);gap:24px;align-items:center}
+.m365-nav{display:flex;align-items:center;gap:2px;justify-self:start;min-width:0}
+.m365-nav a{display:flex;align-items:center;min-height:36px;padding:0 11px;border-radius:8px;color:#fff!important;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.m365-nav a:hover,.m365-nav a.active{background:rgba(255,255,255,.12)}
+.m365-search{position:relative;width:100%;max-width:520px;justify-self:center;min-width:0}
+.m365-search input{display:block;width:100%;height:36px;border:1px solid rgba(255,255,255,.42);border-radius:9px;background:rgba(255,255,255,.07);color:#fff;padding:0 12px 0 42px;outline:0;font-size:12px}
+.m365-search input::placeholder{color:#e3effb}
+.m365-search input:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.m365-search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);display:block;width:17px;height:17px;max-width:17px;max-height:17px;color:#fff;pointer-events:none;line-height:0}
+.m365-search-icon svg{display:block;width:17px;height:17px;max-width:17px;max-height:17px}
+.m365-brand{justify-self:end;color:#fff!important;text-decoration:none;font-size:23px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
+.m365-brand span{color:#9bd3ff}
+@media(max-width:900px){.m365-header{height:auto;padding:7px 0}.m365-header-inner{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:0 14px}.m365-nav{grid-column:1;grid-row:1;flex-wrap:wrap;gap:1px}.m365-nav a{min-height:34px;padding:0 7px;font-size:12px}.m365-brand{grid-column:2;grid-row:1;font-size:18px}.m365-search{grid-column:1/-1;grid-row:2;width:100%;max-width:none;justify-self:stretch}}
+@media(max-width:420px){.m365-nav a{padding:0 5px;font-size:11px}.m365-brand{font-size:17px}}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#263b5c;font:13px/1.55 Inter,"Segoe UI",Arial,sans-serif}a{color:#0878ee;text-decoration:none}
+.layout{max-width:1400px;margin:18px auto;display:grid;grid-template-columns:220px minmax(0,1fr) 210px;gap:18px;padding:0 18px}
+.side{position:sticky;top:78px;height:max-content;background:#fff;border:1px solid #d7e1ee;border-radius:10px;padding:12px;box-shadow:0 2px 10px rgba(20,55,95,.07)}
+.side b{display:block;color:#4d6380;font-size:10px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.side a{display:block;padding:6px 8px;color:#617492;font-size:11.5px;border-radius:7px}.side a:hover{background:#f1f7ff;color:#0878ee}
+.hero,.article{background:#fff;border:1px solid #d7e1ee;border-radius:11px}
+.hero{padding:22px;margin-bottom:13px}.ey{display:inline-block;background:#edf6ff;border:1px solid #c9e0fa;color:#0878ee;padding:3px 8px;border-radius:999px;font-size:9.5px;font-weight:800}
+.hero h1{font-size:28px;line-height:1.18;letter-spacing:-.7px;margin:10px 0 7px;color:#071a3d}.sub{color:#617492;font-size:13.5px;margin:0}
+.article{padding:24px}.article h2{font-size:19px;line-height:1.25;color:#071a3d;margin:28px 0 8px;scroll-margin-top:74px}.article h3{font-size:14px;color:#071a3d;margin:18px 0 6px}
+.article p{margin:7px 0}.article ul,.article ol{padding-left:20px}.article li{margin:4px 0}
+.article code{background:#edf2f7;padding:1px 4px;border-radius:4px;font:11px Consolas,monospace}
+.call{padding:11px 13px;border:1px solid #c8def7;background:#eef7ff;border-radius:8px;margin:13px 0}.call.warn{background:#fffbeb;border-color:#fde68a}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.btn{display:inline-block;border:1px solid #d7e1ee;background:#fff;border-radius:6px;padding:6px 10px;font-size:11px;font-weight:750;color:#263b5c}.btn.primary{background:#0878ee;border-color:#0878ee;color:#fff}
+.article pre{background:#0b1830;color:#e2e8f0;padding:12px;border-radius:7px;overflow:auto;font:11px/1.55 Consolas,monospace}
+footer{margin-top:24px;border-top:1px solid #d7e1ee;padding-top:14px;color:#617492;font-size:10.5px}
+@media(max-width:1150px){.layout{grid-template-columns:minmax(0,1fr) 200px}.left{display:none}}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.right{display:none}}
+@media(max-width:760px){.layout{display:block;margin:12px auto;padding:0 12px}.hero,.article{padding:18px}.hero h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="m365-header"><div class="m365-header-inner">
+<nav class="m365-nav" aria-label="Main navigation"><a href="/" data-nav="home">Home</a><a href="/articles/" data-nav="articles">Articles</a><a href="/scripts/" data-nav="scripts">Scripts</a><a href="/community/" data-nav="community">Community</a></nav>
+<div class="m365-search"><span class="m365-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span><input type="search" data-m365-search placeholder="Search M365Buddy..." autocomplete="off" aria-label="Search M365Buddy"></div>
+<a class="m365-brand" href="/">M365<span>Buddy</span></a></div></header>
+
+<div class="layout">
+<aside class="side left"><b>All Articles</b>
+<a href="/articles/sharepoint-online-site-inventory.html">SharePoint Online Site Inventory</a>
+<a href="/articles/entra-id-pnp-certificate-authentication.html">Entra ID Certificate Authentication</a>
+<a href="/articles/sharepoint-storage-management.html">SharePoint Storage Management</a>
+<a href="/articles/sharepoint-site-lifecycle.html">SharePoint Site Lifecycle Management</a>
+<a href="/articles/sharepoint-version-management.html">SharePoint Version Management</a>
+<a href="/articles/sharepoint-recycle-bin-report.html">SharePoint Recycle Bin Report</a>
+<a href="/articles/powershell-report-delivery-microsoft-graph.html">PowerShell + Microsoft Graph Email</a></aside>
+
+<main id="top">
+<section class="hero"><span class="ey">SharePoint Online · PowerShell · Reporting</span>
+<h1>How to Generate a SharePoint Online Recycle Bin Size Report</h1>
+<p class="creator-byline" style="margin:7px 0 0;color:#617492;font-size:12px;line-height:1.5">By <a href="/about/creator/" style="font-weight:750;color:#0878ee">Rahul Baghel</a>, creator of M365Buddy</p>
+<p class="sub">Report first-stage and second-stage Recycle Bin counts and size estimates across SharePoint site collections using PnP.PowerShell and certificate-based app-only authentication.</p></section>
+
+<article class="article">
+<p>When investigating SharePoint storage consumption or deleted-content activity, administrators often need to understand how much content is currently in the Recycle Bin and which site collections account for it. This report reads both Recycle Bin stages, calculates item counts and summed size estimates, and records failures so inaccessible sites are not mistaken for empty sites.</p>
 <div class="actions"><a class="btn primary" href="/scripts/SharePoint/sharepoint-recycle-bin-report.html">Open script page</a><a class="btn" href="/scripts/SharePoint/SharePoint-RecycleBin-Report.ps1" download>Download .PS1</a><a class="btn" href="/M365buddy-script-editor.html?script=%2Fscripts%2FSharePoint%2FSharePoint-RecycleBin-Report.ps1">Open in Script Editor</a></div>
-<div class="call"><b>Outcome:</b> a CSV with one row per SharePoint site collection, separate first-stage and second-stage item counts and size estimates, combined totals, site metadata, and per-site execution status.</div>
-<h2>Understanding the two Recycle Bin stages</h2><p>Deleted SharePoint content normally enters the first-stage Recycle Bin. If a user deletes an item from that stage, it moves to the second-stage Recycle Bin, which is available to site collection administrators. Reporting both stages provides a more complete view of recoverable deleted content.</p><p>The Recycle Bin is not a substitute for a retention policy, records-management process or backup. Its recovery window is limited. Where content is subject to retention labels, retention policies, legal holds or investigations, follow the organization's compliance process before any cleanup activity.</p>
-<h2>What the report collects</h2><ul><li><b>Site name and URL:</b> identify the site collection.</li><li><b>Template and creation date:</b> provide useful inventory context.</li><li><b>First-stage count and size:</b> count and sum the returned item <code>Size</code> values.</li><li><b>Second-stage count and size:</b> report the administrator-stage Recycle Bin separately.</li><li><b>Total count and size:</b> combine both stages for each site.</li><li><b>Status and error:</b> record failures instead of treating them as zero usage.</li></ul>
-<h2>Prerequisites and permissions</h2><div class="warn"><b>Permission is the key prerequisite:</b> the identity running <code>Get-PnPRecycleBinItem</code> must be a Site Collection Administrator or site collection owner on each site queried. A SharePoint Administrator or Global Administrator role alone is not sufficient for this site-level cmdlet. Plan access for all sites, including private/shared Teams channel sites, through your organization's approved privileged-access process.</div><ul><li>PowerShell 7.2 or later.</li><li>PnP.PowerShell installed.</li><li>An Entra ID app configured for certificate-based authentication and approved permissions/admin consent.</li><li>The certificate private key available securely to the process.</li></ul><p>The published script prompts for the PFX password at runtime. Do not hard-code the password, commit a PFX file, or publish private-key material.</p>
-<h2>How the script works</h2><ol><li>Connects to the SharePoint tenant admin URL using the app ID and certificate.</li><li>Runs <code>Get-PnPTenantSite -Detailed</code> to enumerate site collections. OneDrive personal sites are excluded by default because <code>-IncludeOneDriveSites</code> is not specified.</li><li>Connects to each site collection and reads first-stage and second-stage items separately with <code>Get-PnPRecycleBinItem</code>.</li><li>Sums the returned item sizes and creates a report row for each site.</li><li>Continues after individual site failures and exports the results to a timestamped CSV on the desktop.</li></ol><p>Private and shared Teams channel sites are SharePoint site collections. They are included when returned by the tenant site enumeration; confirm the reporting identity has the required site collection administrator access on them.</p>
-<h2>Configure and run</h2><ol><li>Download the script or open it in the M365Buddy Script Editor.</li><li>Update <code>$TenantName</code>, <code>$TenantAdminUrl</code>, <code>$ClientId</code> and <code>$CertificatePath</code> in the configuration section.</li><li>Run PowerShell 7 as the intended reporting identity and ensure the certificate file is accessible.</li><li>Execute the script and enter the PFX password when prompted.</li><li>Review the CSV's <code>Status</code> and <code>Error</code> columns before using the totals.</li></ol><div class="call"><code>pwsh .\SharePoint-RecycleBin-Report.ps1</code><br>The CSV is written to the current user's Desktop folder with a timestamped filename.</div>
-<h2>Interpreting the results</h2><p>Sort by <code>TotalRecycleBinSizeGB</code> to identify sites with the largest reported Recycle Bin footprint. Compare the two stages separately. A high second-stage value may justify a review with the site owner and compliance stakeholders, but it does not automatically mean that content should be purged.</p><p>Do not treat failed sites as zero. The script leaves measurements blank for failed sites and records the error. Resolve access gaps or transient service errors and rerun the report before presenting a tenant-wide figure.</p>
-<h2>Limitations and operational guidance</h2><ul><li><b>Administrative estimate:</b> the report sums the item sizes returned by the cmdlet. It is not a billing-grade storage measurement; validate sample sites against the SharePoint UI.</li><li><b>Execution time:</b> large Recycle Bins and large tenants can take considerable time and may encounter throttling or transient service errors.</li><li><b>Permission gaps:</b> sites without the required site collection administrator access are marked Failed.</li><li><b>Read-only:</b> the script does not restore or permanently delete items.</li><li><b>Compliance first:</b> do not clear content based only on a large reported size. Check retention, legal hold, investigation and business recovery requirements.</li></ul>
-<h2>Official references</h2><ul><li><a href="https://pnp.github.io/powershell/cmdlets/Get-PnPRecycleBinItem.html" target="_blank" rel="noopener noreferrer">PnP PowerShell: Get-PnPRecycleBinItem</a></li><li><a href="https://pnp.github.io/powershell/cmdlets/Get-PnPTenantSite.html" target="_blank" rel="noopener noreferrer">PnP PowerShell: Get-PnPTenantSite</a></li><li><a href="https://learn.microsoft.com/sharepoint/manage-deleted-sites" target="_blank" rel="noopener noreferrer">Microsoft Learn: Manage deleted sites</a></li></ul><p class="call">For the downloadable file, source preview and editor link, visit the <a href="/scripts/SharePoint/sharepoint-recycle-bin-report.html"><b>SharePoint Recycle Bin Report script page</b></a>.</p><footer class="muted">M365Buddy · <a href="/articles/">All articles</a> · <a href="/scripts/">All scripts</a></footer></article>
-<aside class="side"><h3>Related resources</h3><a href="/articles/sharepoint-storage-management.html">SharePoint Storage Management</a><a href="/articles/sharepoint-version-management.html">SharePoint Version Management</a><a href="/scripts/">PowerShell Script Library</a><a href="/about/creator/">About the creator</a></aside></div>
-<script src="/assets/m365-search-index.js?v=20261210-1"></script><script src="/assets/m365-global-search.js?v=20261028-5"></script></body></html>
+<div class="call"><b>Report output:</b> one CSV row per enumerated site collection, with first-stage and second-stage counts and size estimates, combined totals, site name, URL, template, creation date, status and error details.</div>
+
+<h2 id="stages">Understanding the two Recycle Bin stages</h2>
+<p>Deleted SharePoint content normally enters the first-stage Recycle Bin. Items deleted from that stage move to the second-stage Recycle Bin. Reporting both stages provides a more complete view of the deleted content still available for recovery.</p>
+<p>The Recycle Bin is not a replacement for retention, records management, legal hold or backup. Its recovery period is limited. Before deleting or permanently removing content, follow the organization's compliance and records-management process.</p>
+
+<h2 id="fields">What the report collects</h2>
+<ul><li><b>Site information:</b> site name, URL, template and creation date.</li><li><b>First-stage metrics:</b> item count and summed size.</li><li><b>Second-stage metrics:</b> item count and summed size.</li><li><b>Combined metrics:</b> total item count and total size estimate.</li><li><b>Execution status:</b> success or failure, with an error message for failed sites.</li></ul>
+
+<h2 id="permissions">Prerequisites and permissions</h2>
+<ul><li>PowerShell 7.2 or later.</li><li>PnP.PowerShell installed and available to the account running the script.</li><li>An Entra ID application configured for certificate-based app-only authentication.</li><li>The SharePoint application permission <code>Sites.FullControl.All</code> with tenant admin consent, plus the tenant-administration access required for site enumeration. Confirm the exact app permission metadata for your installed PnP.PowerShell version.</li><li>The PFX file and its password available to the script runner.</li></ul>
+<div class="call warn"><b>Important permission distinction:</b> PnP documents <code>Get-PnPRecycleBinItem</code> as requiring Site Collection Administrator access and says a SharePoint Administrator role alone is not enough. PnP's permission guidance also explains that a tenant-wide application permission such as <code>Sites.FullControl.All</code> covers every site, whereas <code>Sites.Selected</code> requires per-site access. Validate both tenant enumeration and site-level Recycle Bin calls in a pilot before relying on a tenant-wide report. <a href="https://pnp.github.io/powershell/cmdlets/Get-PnPRecycleBinItem.html" target="_blank" rel="noopener noreferrer">Cmdlet requirements</a> · <a href="https://pnp.github.io/powershell/articles/determinepermissions.html" target="_blank" rel="noopener noreferrer">PnP permission guidance</a></div>
+
+<h2 id="authentication">Authentication model used by the script</h2>
+<p>The script uses the same PFX-file authentication pattern commonly used with PnP.PowerShell:</p>
+<pre>$AdminConnection = Connect-PnPOnline `
+    -Url $TenantAdminUrl `
+    -ClientId $ClientId `
+    -Tenant $TenantName `
+    -CertificatePath $CertificatePath `
+    -CertificatePassword $CertificatePassword `
+    -ReturnConnection</pre>
+<p>The public script includes configuration placeholders for the tenant, Client ID, PFX path and PFX password. Replace them locally before execution. Do not put your real password, PFX file or private key in a public repository or share them with anyone.</p>
+
+<h2 id="workflow">How the script works</h2>
+<ol><li>Loads PnP.PowerShell and validates the configuration and PFX path.</li><li>Connects to the SharePoint tenant admin URL using the application Client ID and PFX certificate.</li><li>Enumerates site collections with <code>Get-PnPTenantSite -Detailed</code>. OneDrive personal sites are excluded by default.</li><li>Connects to each enumerated site and retrieves first-stage and second-stage Recycle Bin items separately.</li><li>Calculates counts and size estimates, records success or failure, and exports a timestamped CSV to the Desktop.</li></ol>
+<p>Private and shared Teams channel site collections are included only if they are returned by the tenant site enumeration. Validate the returned site list against the scope you intend to report; do not assume that a site type is included without checking.</p>
+
+<h2 id="run">Configure and run</h2>
+<ol><li>Download the script or open it in the M365Buddy Script Editor.</li><li>Update the tenant domain, tenant admin URL, Client ID, PFX file path and password placeholder in the configuration section.</li><li>Keep the real PFX password and certificate file local; do not commit them to GitHub.</li><li>Run PowerShell 7 and execute the script:</li></ol>
+<pre>pwsh .\SharePoint-RecycleBin-Report.ps1</pre>
+<p>The script does not prompt for the password. The password placeholder is converted to a <code>SecureString</code> in the script before it is passed to <code>Connect-PnPOnline</code>.</p>
+
+<h2 id="results">Interpreting the CSV</h2>
+<ul><li>Sort by <code>TotalRecycleBinSizeGB</code> to identify sites with the largest reported footprint.</li><li>Compare first-stage and second-stage figures separately.</li><li>Review <code>Status</code> and <code>Error</code> before using totals.</li><li>Failed sites have blank metric fields; they are not silently counted as zero.</li></ul>
+
+<h2 id="limitations">Limitations and operational guidance</h2>
+<ul><li><b>Size estimate:</b> values are sums of the returned Recycle Bin item <code>Size</code> properties, not a billing-grade storage measurement.</li><li><b>Execution time:</b> large tenants and Recycle Bins can take time and may encounter throttling or transient errors.</li><li><b>Scope:</b> OneDrive personal sites are excluded by default; review the returned tenant site list for the required scope.</li><li><b>Read-only:</b> the script does not restore or permanently delete items.</li><li><b>Compliance first:</b> do not purge content based only on size. Check retention, legal hold, investigation and business recovery requirements.</li></ul>
+
+<h2 id="references">Official references</h2>
+<ul><li><a href="https://pnp.github.io/powershell/cmdlets/Get-PnPRecycleBinItem.html" target="_blank" rel="noopener noreferrer">PnP PowerShell: Get-PnPRecycleBinItem</a></li>
+<li><a href="https://pnp.github.io/powershell/cmdlets/Get-PnPTenantSite.html" target="_blank" rel="noopener noreferrer">PnP PowerShell: Get-PnPTenantSite</a></li>
+<li><a href="https://pnp.github.io/powershell/articles/determinepermissions.html" target="_blank" rel="noopener noreferrer">PnP PowerShell: Determine required permissions</a></li></ul>
+<footer>M365Buddy · <a href="/articles/">All articles</a> · <a href="/scripts/">All scripts</a></footer>
+</article></main>
+
+<aside class="side right"><b>On this page</b>
+<a href="#top">Overview</a><a href="#stages">Recycle Bin stages</a><a href="#fields">Report fields</a><a href="#permissions">Permissions</a><a href="#authentication">Authentication</a><a href="#workflow">How it works</a><a href="#run">Run the script</a><a href="#results">CSV results</a><a href="#limitations">Limitations</a><a href="#references">References</a>
+<hr style="border:0;border-top:1px solid #edf1f6;margin:10px 0">
+<b>Related resources</b><a href="/articles/sharepoint-storage-management.html">SharePoint Storage Management</a><a href="/articles/sharepoint-version-management.html">SharePoint Version Management</a><a href="/scripts/">PowerShell Script Library</a><a href="/about/creator/">About the creator</a></aside>
+</div>
+<script src="/assets/m365-search-index.js?v=20261210-1"></script>
+<script src="/assets/m365-global-search.js?v=20261028-5"></script>
+</body></html>
