@@ -1,5 +1,7 @@
 
 const M365_INDEX = [
+  {title:"SharePoint Online Recycle Bin Size Report with PnP PowerShell",type:"Article",category:"SharePoint",url:"/articles/sharepoint-recycle-bin-report.html",description:"Generate a tenant-wide report of first-stage and second-stage SharePoint Online Recycle Bin item counts and sizes.",keywords:["sharepoint","recycle bin","first stage","second stage","size report","storage","pnp powershell","site collection"]},
+  {title:"SharePoint Recycle Bin Report PowerShell Script",type:"Script",category:"SharePoint",url:"/scripts/SharePoint/sharepoint-recycle-bin-report.html",description:"Review, download and open the SharePoint Recycle Bin reporting script in the M365Buddy Script Editor.",keywords:["sharepoint","recycle bin","first stage","second stage","powershell","pnp","download","script"]},
   {
     title: "Export All SharePoint Online Sites Using PnP PowerShell",
     type: "Article",
