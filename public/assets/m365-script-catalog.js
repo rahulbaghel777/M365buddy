@@ -2,6 +2,7 @@
 (function (global) {
   "use strict";
   global.M365BuddyScriptCatalog = [
+    { name: "SharePoint Recycle Bin Report", category: "SharePoint", description: "Report first-stage and second-stage Recycle Bin item counts and sizes across SharePoint Online site collections.", articleUrl: "/articles/sharepoint-recycle-bin-report.html", path: "/scripts/SharePoint/SharePoint-RecycleBin-Report.ps1", tags: ["PnP PowerShell", "Recycle Bin", "Storage", "Reporting"] },
     { name: "SharePoint Site Inventory", category: "SharePoint", description: "Inventory SharePoint Online sites and export site details to CSV.", articleUrl: "/articles/sharepoint-online-site-inventory.html", path: "/scripts/SharePoint/SharePoint_Site_Inventory.ps1", tags: ["PnP PowerShell", "CSV", "Inventory"] },
     { name: "SharePoint Site Inventory + Graph Email", category: "SharePoint", description: "Inventory sites and deliver the report using Microsoft Graph app-only authentication.", articleUrl: "/articles/powershell-report-delivery-microsoft-graph.html", path: "/scripts/SharePoint/SharePoint-Site-Inventory-GraphEmail.ps1", tags: ["Microsoft Graph", "Email", "CSV"] },
     { name: "SharePoint Site Inventory + Power Automate", category: "Power Automate", description: "Generate a SharePoint site inventory for Power Automate report delivery.", articleUrl: "/articles/powershell-report-delivery-power-automate.html", path: "/scripts/SharePoint/SharePoint_Site_Inventory_PowerAutomate.ps1", tags: ["Power Automate", "PnP PowerShell", "CSV"] },
