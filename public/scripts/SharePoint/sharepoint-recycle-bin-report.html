@@ -70,12 +70,7 @@ footer{max-width:none;margin:24px 0 0;padding:18px 0 28px;border-top:1px solid #
 <section class="card"><span class="tag">PnP.PowerShell · SharePoint Online · Reporting</span>
 <h1>SharePoint Online Recycle Bin Report</h1>
 <p class="muted">Tenant-wide first-stage and second-stage Recycle Bin counts and size estimates, summarized by enumerated site collection.</p>
-<div class="actions">
-<a class="btn primary" href="/scripts/SharePoint/SharePoint-RecycleBin-Report.ps1" download>Download PowerShell Script</a>
-<a class="btn dark" href="/M365buddy-script-editor.html?script=%2Fscripts%2FSharePoint%2FSharePoint-RecycleBin-Report.ps1">Open in Script Editor</a>
-<a class="btn" href="/articles/sharepoint-recycle-bin-report.html">Read the guide</a>
-<button class="btn" id="copy" type="button">Copy script</button>
-</div><div class="status" id="status" role="status" aria-live="polite">Loading published PowerShell source…</div></section>
+<div class="actions"><a class="btn" href="/articles/sharepoint-recycle-bin-report.html">Read the guide</a></div><div class="status" id="status" role="status" aria-live="polite">Loading published PowerShell source…</div></section>
 
 <section class="card" id="output"><h2>Report output</h2><div class="grid">
 <div><b>First-stage Recycle Bin</b><p class="muted">Item count and summed size estimate.</p></div>
@@ -89,7 +84,7 @@ footer{max-width:none;margin:24px 0 0;padding:18px 0 28px;border-top:1px solid #
 <ul><li>PowerShell 7.2 or later and PnP.PowerShell.</li><li>Entra ID app registration using certificate-based app-only authentication.</li><li>SharePoint API application permission <code>Sites.FullControl.All</code> with admin consent, and access required for tenant site enumeration.</li><li>Update the tenant, Client ID, PFX path and password placeholder in the script before running.</li><li>OneDrive personal sites are excluded by default; review which site collections are returned by tenant enumeration.</li></ul>
 </section>
 
-<section class="card" id="source"><h2>Published PowerShell source</h2><pre class="code" id="code">Loading…</pre></section>
+<section class="card" id="source"><pre class="code" id="code">Loading…</pre></section>
 
 <section class="card" id="notes"><h2>Operational notes</h2><ul>
 <li>Read-only: no content is restored or permanently deleted.</li>
@@ -140,4 +135,5 @@ footer{max-width:none;margin:24px 0 0;padding:18px 0 28px;border-top:1px solid #
   });
 })();
 </script>
+<script src="/assets/script-source-actions.js" data-script-path="/scripts/SharePoint/SharePoint-RecycleBin-Report.ps1" data-code-selector="#code"></script>
 </body></html>
