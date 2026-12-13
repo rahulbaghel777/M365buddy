@@ -181,8 +181,22 @@ footer{margin-top:34px;border-top:1px solid var(--border);padding:18px 0;color:v
     const q=search.value.trim().toLowerCase();
     const items=catalog.filter(item=>(category==="All"||item.category===category)&&[item.name,item.category,item.description,...(item.tags||[])].join(" ").toLowerCase().includes(q));
     count.textContent=items.length+" of "+catalog.length+" published scripts";
-    host.innerHTML=items.length?items.map(item=>'<article class="card catalog-card"><div class="category">'+esc(item.category)+'</div><h3><a class="script-article-link" href="'+esc(item.articleUrl||"#") +'"'+(item.articleUrl?'':' aria-disabled="true" title="Article coming soon"')+'>'+esc(item.name)+'</a></h3><p>'+esc(item.description)+'</p><div class="tags">'+(item.tags||[]).map(tag=>'<span class="tag">'+esc(tag)+'</span>').join("")+'</div><div class="actions"><a class="btn primary" href="/M365buddy-script-editor.html?script='+encodeURIComponent(item.path)+'">Open in Editor</a><a class="btn" href="'+esc(item.path)+'" download>Download .PS1</a></div></article>').join(""):'<div class="catalog-empty">No scripts match that search. Try another keyword or select All.</div>';
+    host.innerHTML=items.length?items.map(item=>'<article class="card catalog-card"><div class="category">'+esc(item.category)+'</div><h3><a class="script-article-link" href="'+esc(item.articleUrl||"#") +'"'+(item.articleUrl?'':' aria-disabled="true" title="Article coming soon"')+'>'+esc(item.name)+'</a></h3><p>'+esc(item.description)+'</p><div class="tags">'+(item.tags||[]).map(tag=>'<span class="tag">'+esc(tag)+'</span>').join("")+'</div><div class="actions"><button class="btn catalog-copy" type="button" data-copy-script="'+esc(item.path)+'">Copy Script</button><a class="btn primary" href="/M365buddy-script-editor.html?script='+encodeURIComponent(item.path)+'">Edit Script</a><a class="btn" href="'+esc(item.path)+'" download>Download .PS1</a></div></article>').join(""):'<div class="catalog-empty">No scripts match that search. Try another keyword or select All.</div>';
   }
+  host.addEventListener("click",async event=>{
+    const button=event.target.closest("[data-copy-script]");
+    if(!button)return;
+    const original=button.textContent;button.disabled=true;button.textContent="Copying…";
+    try{
+      const response=await fetch(button.dataset.copyScript,{cache:"no-store"});
+      if(!response.ok)throw new Error("HTTP "+response.status);
+      const source=await response.text();
+      if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(source);
+      else{const area=document.createElement("textarea");area.value=source;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();if(!document.execCommand("copy"))throw new Error("Clipboard blocked");area.remove();}
+      button.textContent="Copied ✓";
+    }catch(error){button.textContent="Copy failed";console.error(error);}
+    setTimeout(()=>{button.textContent=original;button.disabled=false;},1800);
+  });
   search.addEventListener("input",render);
   render();
 })();
