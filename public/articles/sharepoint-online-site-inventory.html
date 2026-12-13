@@ -52,7 +52,7 @@ header{height:62px;background:linear-gradient(105deg,var(--nav1),var(--nav2));po
 
 
 .m365-header{height:62px;background:linear-gradient(105deg,#07346f,#0873c9);position:sticky;top:0;z-index:100;color:#fff}
-.m365-header-inner{height:100%;max-width:1400px;margin:auto;padding:0 18px;display:grid;grid-template-columns:225px minmax(260px,1fr) 150px;gap:14px;align-items:center}
+.m365-header-inner{height:100%;max-width:1400px;margin:auto;padding:0 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,min(38vw,520px)) auto auto;gap:14px;align-items:center}
 .m365-nav{display:flex;align-items:center;gap:2px}
 .m365-nav a{display:flex;align-items:center;min-height:36px;padding:0 11px;border-radius:8px;color:#fff!important;font-size:13px;font-weight:700;text-decoration:none}
 .m365-nav a:hover,.m365-nav a.active{background:rgba(255,255,255,.12)}
@@ -62,7 +62,7 @@ header{height:62px;background:linear-gradient(105deg,var(--nav1),var(--nav2));po
 .m365-search input:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
 .m365-search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#fff;pointer-events:none}
 .m365-search-icon svg{width:100%;height:100%}
-.m365-brand{justify-self:end;color:#fff!important;text-decoration:none;font-size:23px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
+.m365-brand{justify-self:end;color:#fff!important;text-decoration:none;font-size:23px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}.m365-theme-toggle{justify-self:end;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}.m365-theme-toggle:hover{background:rgba(255,255,255,.18)}body.m365-dark{background:#0b1220;color:#dbe5f3}body.m365-dark .hero,body.m365-dark .article,body.m365-dark .side,body.m365-dark .card{background:#111c2e;border-color:#26364d;color:#dbe5f3}body.m365-dark .hero h1,body.m365-dark .article h2,body.m365-dark .article h3,body.m365-dark .side b{color:#e6eefb}body.m365-dark .sub,body.m365-dark .article p,body.m365-dark .side a{color:#b3c2d8}body.m365-dark .call{background:#142844;border-color:#31577f;color:#dbeafe}body.m365-dark .call.ok{background:#102b25;border-color:#27634e}body.m365-dark .call.warn{background:#332914;border-color:#705a24}body.m365-dark table th{background:#1b2a40}body.m365-dark table td,body.m365-dark table th{border-color:#34445a}body.m365-dark .tag{background:#1b2a40;border-color:#34445a;color:#c2d0e3}body.m365-dark .btn{background:#18263a;border-color:#34445a;color:#e2eaf5}body.m365-dark .btn.primary{background:#0878ee;border-color:#0878ee;color:#fff}body.m365-dark .btn.dark{background:#e2eaf5;border-color:#e2eaf5;color:#142033}body.m365-dark .side a.active{background:#17365c;color:#8fc3ff}body.m365-dark footer{color:#a9b8cc}
 .m365-brand span{color:#9bd3ff}
 .m365-results{display:none;position:absolute;left:0;right:0;top:42px;background:#fff;border:1px solid #d5dfeb;border-radius:9px;box-shadow:0 10px 28px rgba(15,23,42,.18);overflow:hidden;z-index:500}
 .m365-results.show{display:block}
@@ -74,7 +74,10 @@ header{height:62px;background:linear-gradient(105deg,var(--nav1),var(--nav2));po
 .m365-result-empty{padding:11px;color:#647084;font-size:11px}
 @media(max-width:900px){
   .m365-header{height:auto;padding:7px 0}
-  .m365-header-inner{grid-template-columns:1fr auto;gap:6px 10px}
+  .m365-header-inner{grid-template-columns:minmax(0,1fr) auto auto;gap:6px 10px}
+  .m365-nav{grid-column:1;grid-row:1}
+  .m365-brand{grid-column:2;grid-row:1;font-size:18px}
+  .m365-theme-toggle{grid-column:3;grid-row:1}
   .m365-search{grid-column:1/-1;grid-row:2;width:100%}
 }
 
@@ -121,6 +124,7 @@ header{height:62px;background:linear-gradient(105deg,var(--nav1),var(--nav2));po
       <input type="search" data-m365-search placeholder="Search M365Buddy..." autocomplete="off" aria-label="Search M365Buddy">
     </div>
     <a class="m365-brand" href="/">M365<span>Buddy</span></a>
+    <button class="m365-theme-toggle" type="button" id="m365ThemeToggle" aria-pressed="false">Dark theme</button>
   </div>
 </header>
 
@@ -398,6 +402,17 @@ function markNav(){
 }
 document.addEventListener("DOMContentLoaded",function(){wireGlobalSearch();markNav();});
 window.M365BuddySearch={index:M365_INDEX,search:searchItems};
+})();
+</script>
+<script>
+(function(){
+  const button=document.getElementById("m365ThemeToggle");
+  if(!button)return;
+  button.addEventListener("click",function(){
+    const enabled=document.body.classList.toggle("m365-dark");
+    button.textContent=enabled?"Light theme":"Dark theme";
+    button.setAttribute("aria-pressed",String(enabled));
+  });
 })();
 </script>
 
