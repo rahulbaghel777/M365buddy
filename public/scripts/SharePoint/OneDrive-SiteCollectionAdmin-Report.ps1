@@ -68,7 +68,7 @@ function Get-NormalizedIdentity {
 
         foreach ($candidate in $candidates) {
             $value = $candidate.Trim()
-            if ($value -match "^[^@\\s]+@[^@\\s]+$") {
+            if ($value -match "^[^@\s]+@[^@\s]+$") {
                 $value.ToLowerInvariant()
             }
         }
