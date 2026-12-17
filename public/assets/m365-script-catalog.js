@@ -2,6 +2,7 @@
 (function (global) {
   "use strict";
   global.M365BuddyScriptCatalog = [
+    { name: "OneDrive Site Collection Administrator Report", category: "SharePoint", description: "Find OneDrive sites where a specified user is listed as a Site Collection Administrator.", articleUrl: "/articles/onedrive-site-collection-admin-report.html", path: "/scripts/SharePoint/OneDrive-SiteCollectionAdmin-Report.ps1", tags: ["OneDrive", "PnP PowerShell", "Access Audit", "CSV"] },
     { name: "SharePoint Recycle Bin Report", category: "SharePoint", description: "Report first-stage and second-stage Recycle Bin item counts and sizes across SharePoint Online site collections.", articleUrl: "/articles/sharepoint-recycle-bin-report.html", path: "/scripts/SharePoint/SharePoint-RecycleBin-Report.ps1", tags: ["PnP PowerShell", "Recycle Bin", "Storage", "Reporting"] },
     { name: "SharePoint Site Inventory", category: "SharePoint", description: "Inventory SharePoint Online sites and export site details to CSV.", articleUrl: "/articles/sharepoint-online-site-inventory.html", path: "/scripts/SharePoint/SharePoint_Site_Inventory.ps1", tags: ["PnP PowerShell", "CSV", "Inventory"] },
     { name: "SharePoint Site Inventory + Graph Email", category: "SharePoint", description: "Inventory sites and deliver the report using Microsoft Graph app-only authentication.", articleUrl: "/articles/powershell-report-delivery-microsoft-graph.html", path: "/scripts/SharePoint/SharePoint-Site-Inventory-GraphEmail.ps1", tags: ["Microsoft Graph", "Email", "CSV"] },
