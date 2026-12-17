@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find OneDrive Site Collection Administrators with PnP PowerShell | M365Buddy</title>
+<meta name="description" content="Find every OneDrive for Business site where a specified user is a Site Collection Administrator using PnP PowerShell, certificate authentication and a CSV report.">
+<link rel="canonical" href="https://m365buddy.com/articles/onedrive-site-collection-admin-report.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="M365Buddy">
+<meta property="og:title" content="Find OneDrive Site Collection Administrators with PnP PowerShell | M365Buddy">
+<meta property="og:description" content="Scan OneDrive site collections and identify where a specified user is a Site Collection Administrator.">
+<meta property="og:url" content="https://m365buddy.com/articles/onedrive-site-collection-admin-report.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Find OneDrive Site Collection Administrators with PnP PowerShell","description":"Scan OneDrive site collections and identify where a specified user is a Site Collection Administrator.","url":"https://m365buddy.com/articles/onedrive-site-collection-admin-report.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://m365buddy.com/articles/onedrive-site-collection-admin-report.html"},"articleSection":"SharePoint Online","author":{"@type":"Person","name":"Rahul Baghel","url":"https://m365buddy.com/about/creator/"},"publisher":{"@type":"Organization","name":"M365Buddy","url":"https://m365buddy.com/"}}</script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261022">
+<link rel="stylesheet" href="/assets/m365-common.css?v=20261028-6">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#263b5c;font:13px/1.58 Inter,"Segoe UI",Arial,sans-serif}a{color:#0878ee;text-decoration:none}
+.m365-header{height:62px;background:linear-gradient(105deg,#07346f,#0873c9);position:sticky;top:0;z-index:100;color:#fff}
+.m365-header-inner{height:100%;max-width:1400px;margin:auto;padding:0 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,min(38vw,520px)) minmax(0,1fr);gap:24px;align-items:center}
+.m365-nav{display:flex;align-items:center;gap:2px;justify-self:start;min-width:0}.m365-nav a{display:flex;align-items:center;min-height:36px;padding:0 11px;border-radius:8px;color:#fff!important;font-size:13px;font-weight:700;white-space:nowrap}.m365-nav a:hover,.m365-nav a.active{background:rgba(255,255,255,.12)}
+.m365-search{position:relative;width:100%;max-width:520px;justify-self:center;min-width:0}.m365-search input{width:100%;height:36px;border:1px solid rgba(255,255,255,.42);border-radius:9px;background:rgba(255,255,255,.07);color:#fff;padding:0 12px 0 42px;font-size:12px}.m365-search input::placeholder{color:#e3effb}
+.m365-search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#fff}.m365-search-icon svg{width:100%;height:100%}
+.m365-brand{justify-self:end;color:#fff!important;font-size:23px;font-weight:800;white-space:nowrap}.m365-brand span{color:#9bd3ff}
+.layout{max-width:1400px;margin:18px auto;display:grid;grid-template-columns:220px minmax(0,1fr) 210px;gap:18px;padding:0 18px}
+.side{position:sticky;top:78px;height:max-content;background:#fff;border:1px solid #d7e1ee;border-radius:10px;padding:12px;box-shadow:0 2px 10px rgba(20,55,95,.07)}
+.side b{display:block;color:#4d6380;font-size:10px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}.side a{display:block;padding:6px 8px;color:#617492;font-size:11.5px;border-radius:7px}.side a:hover{background:#f1f7ff;color:#0878ee}
+.hero,.article{background:#fff;border:1px solid #d7e1ee;border-radius:11px}.hero{padding:22px;margin-bottom:13px}.ey{display:inline-block;background:#edf6ff;border:1px solid #c9e0fa;color:#0878ee;padding:3px 8px;border-radius:999px;font-size:9.5px;font-weight:800}
+.hero h1{font-size:28px;line-height:1.18;letter-spacing:-.7px;margin:10px 0 7px;color:#071a3d}.sub{color:#617492;font-size:13.5px;margin:0}.byline{margin:7px 0 0;color:#617492;font-size:12px}.tags{margin-top:11px}.tag{display:inline-block;background:#f5f8fc;border:1px solid #d7e1ee;padding:3px 7px;border-radius:6px;font-size:9.5px;color:#617492;margin:0 4px 4px 0}
+.article{padding:24px}.article h2{font-size:19px;line-height:1.25;color:#071a3d;margin:28px 0 8px;scroll-margin-top:75px}.article h3{font-size:14px;color:#071a3d;margin:18px 0 6px}.article p{margin:7px 0}.article ul,.article ol{padding-left:20px}.article li{margin:5px 0}.article code{background:#edf2f7;padding:1px 4px;border-radius:4px;font:11px Consolas,monospace}.article pre{background:#0b1830;color:#e2e8f0;padding:13px;border-radius:7px;overflow:auto;font:11px/1.6 Consolas,monospace}
+.call{padding:11px 13px;border:1px solid #c8def7;background:#eef7ff;border-radius:8px;margin:13px 0}.call.warn{background:#fffbeb;border-color:#fde68a}.call.ok{background:#f0fdf4;border-color:#bbf7d0}
+.card{background:#f4f8fd;border:1px solid #d7e1ee;border-radius:9px;padding:13px;margin:14px 0}.actions{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.btn{display:inline-block;border:1px solid #d7e1ee;background:#fff;border-radius:6px;padding:7px 10px;font-size:11px;font-weight:750;color:#263b5c}.btn.primary{background:#0878ee;border-color:#0878ee;color:#fff}.btn.dark{background:#172033;border-color:#172033;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:11.5px;margin:12px 0}th,td{border:1px solid #d7e1ee;padding:7px 8px;text-align:left;vertical-align:top}th{background:#f5f8fc;color:#071a3d}
+footer{margin-top:24px;border-top:1px solid #d7e1ee;padding-top:14px;color:#617492;font-size:10.5px}
+@media(max-width:1150px){.layout{grid-template-columns:minmax(0,1fr) 200px}.left{display:none}}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.right{display:none}.m365-header{height:auto;padding:7px 0}.m365-header-inner{grid-template-columns:1fr auto;gap:6px 10px;padding:0 14px}.m365-nav{grid-column:1;grid-row:1;flex-wrap:wrap}.m365-brand{grid-column:2;grid-row:1;font-size:18px}.m365-search{grid-column:1/-1;grid-row:2;max-width:none}}
+@media(max-width:760px){.layout{display:block;margin:12px auto;padding:0 12px}.hero,.article{padding:18px}.hero h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="m365-header"><div class="m365-header-inner">
+<nav class="m365-nav" aria-label="Main navigation"><a href="/" data-nav="home">Home</a><a href="/articles/" data-nav="articles">Articles</a><a href="/scripts/" data-nav="scripts">Scripts</a><a href="/community/" data-nav="community">Community</a></nav>
+<div class="m365-search"><span class="m365-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span><input type="search" data-m365-search placeholder="Search M365Buddy..." autocomplete="off" aria-label="Search M365Buddy"></div>
+<a class="m365-brand" href="/">M365<span>Buddy</span></a></div></header>
+<div class="layout">
+<aside class="side left"><b>SharePoint articles</b>
+<a href="/articles/sharepoint-online-site-inventory.html">SharePoint Site Inventory</a>
+<a href="/articles/sharepoint-recycle-bin-report.html">Recycle Bin Report</a>
+<a href="/articles/sharepoint-version-management.html">Version Management</a>
+<a href="/articles/sharepoint-storage-management.html">Storage Management</a>
+<a href="/articles/sharepoint-site-lifecycle.html">Site Lifecycle</a>
+<hr><b>Related resources</b>
+<a href="/articles/entra-id-pnp-certificate-authentication.html">PnP Certificate Authentication</a>
+<a href="/scripts/">All PowerShell Scripts</a></aside>
+<main id="top">
+<section class="hero"><span class="ey">OneDrive for Business · PnP PowerShell · Access Governance</span>
+<h1>Find OneDrive Site Collection Administrators with PnP PowerShell</h1>
+<p class="byline">By <a href="/about/creator/" style="font-weight:750">Rahul Baghel</a>, creator of M365Buddy</p>
+<p class="sub">Scan OneDrive site collections and identify every account where a specified user is listed as a Site Collection Administrator. Export confirmed matches to CSV and keep scan failures separate.</p>
+<div class="tags"><span class="tag">PowerShell 7+</span><span class="tag">PnP.PowerShell</span><span class="tag">OneDrive</span><span class="tag">Site Collection Admin</span><span class="tag">CSV</span></div></section>
+<article class="article">
+<div class="card"><b>OneDrive Site Collection Administrator Report</b><p>Use the published script to scan OneDrive sites, check the actual Site Collection Administrator list, and export matching accounts.</p><div class="actions"><a class="btn primary" href="/scripts/SharePoint/onedrive-site-collection-admin-report.html">View Script</a><a class="btn" href="/M365buddy-script-editor.html?script=%2Fscripts%2FSharePoint%2FOneDrive-SiteCollectionAdmin-Report.ps1">Open in Script Editor</a><a class="btn dark" href="/scripts/SharePoint/OneDrive-SiteCollectionAdmin-Report.ps1" download>Download .PS1</a></div></div>
+<div class="call ok"><b>What this report answers:</b> “Is this user explicitly listed as a Site Collection Administrator on any OneDrive site?” It does not attempt to enumerate normal sharing permissions on files, folders, or libraries.</div>
+<h2 id="overview">Why check OneDrive Site Collection Administrators?</h2>
+<p>OneDrive for Business is built on SharePoint Online. Each user's OneDrive is backed by a SharePoint site collection, and that site can have one or more Site Collection Administrators. Administrators may need to audit this list during access reviews, offboarding, investigations, or privileged-access reviews.</p>
+<p>Checking a single OneDrive manually is manageable. Checking hundreds or thousands of OneDrive sites is not. This script automates the repetitive work: it gets the tenant's OneDrive site collections, connects to each site, reads its Site Collection Administrator list, and records only the sites where the target user is found.</p>
+<h2 id="scope">What the script checks — and what it does not</h2>
+<table><thead><tr><th>Included</th><th>Not included</th></tr></thead><tbody>
+<tr><td>OneDrive site collections returned by the SharePoint tenant admin endpoint.</td><td>Regular file, folder, or library sharing permissions.</td></tr>
+<tr><td>Users returned by <code>Get-PnPSiteCollectionAdmin</code>.</td><td>Access inherited through SharePoint groups or Microsoft 365 groups unless that group itself is returned as a site collection administrator.</td></tr>
+<tr><td>Positive matches for the specified user.</td><td>Membership in the OneDrive owner's normal permissions or sharing links.</td></tr>
+<tr><td>Sites that could not be checked, in a separate error CSV.</td><td>A claim that inaccessible sites have no matching administrator.</td></tr>
+</tbody></table>
+<div class="call warn"><b>Important distinction:</b> Being present in <code>Get-PnPUser</code> is not, by itself, proof that the user is a Site Collection Administrator. This report uses <code>Get-PnPSiteCollectionAdmin</code> to read the administrator list directly.</div>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>PowerShell 7 is recommended.</li>
+<li>Install the PnP.PowerShell module: <code>Install-Module PnP.PowerShell -Scope CurrentUser</code>.</li>
+<li>Register an Entra ID application and upload the public certificate corresponding to the PFX file used by the script.</li>
+<li>Grant and admin-consent the SharePoint application permission required to read tenant site collections and Site Collection Administrator information. Use least privilege compatible with your tenant and app-only access model.</li>
+<li>Use the correct SharePoint tenant admin URL, tenant domain and application Client ID.</li>
+<li>Confirm the app can enumerate the tenant's OneDrive site collections and read the administrator list on each site. A SharePoint admin role assigned to a human account does not automatically grant permissions to an app registration.</li>
+</ul>
+<p>For certificate setup, see <a href="/articles/entra-id-pnp-certificate-authentication.html">Register an Entra ID App for PnP PowerShell Certificate Authentication</a>.</p>
+<h2 id="configuration">Configure the script</h2>
+<p>Open the <code>.ps1</code> file and update the configuration block before running it:</p>
+<pre>$TenantName = "YOUR-TENANT.onmicrosoft.com"
+$TenantAdminUrl = "https://YOUR-TENANT-admin.sharepoint.com"
+$ClientId = "YOUR-ENTRA-APP-CLIENT-ID"
+$CertificatePath = "C:\Certificates\SharePointAutomationCert.pfx"
+$TargetUser = "user@contoso.com"</pre>
+<p><code>$TargetUser</code> is the account whose Site Collection Administrator assignment you want to check. The certificate password is requested securely at runtime; it is not stored in the script.</p>
+<h2 id="how-it-works">How the script works</h2>
+<ol>
+<li><b>Connects to the tenant admin site.</b> The app-only PnP connection is used to enumerate tenant site collections.</li>
+<li><b>Retrieves OneDrive sites.</b> <code>Get-PnPTenantSite -IncludeOneDriveSites</code> includes OneDrive for Business sites; the URL filter narrows the results to personal OneDrive site URLs.</li>
+<li><b>Connects to each OneDrive.</b> The same application and certificate are used to open a connection to each site.</li>
+<li><b>Reads Site Collection Administrators.</b> <code>Get-PnPSiteCollectionAdmin</code> returns the administrator list for the current site collection.</li>
+<li><b>Matches the target identity.</b> The script compares email, UPN and the email portion of a membership claim login.</li>
+<li><b>Exports results and failures separately.</b> Positive matches go to the main report. Sites that could not be checked go to an error report.</li>
+</ol>
+<h2 id="run">Run the script</h2>
+<pre>Install-Module PnP.PowerShell -Scope CurrentUser
+.\OneDrive-SiteCollectionAdmin-Report.ps1</pre>
+<p>Enter the PFX password when prompted. The script is read-only: it does not add, remove, or modify any Site Collection Administrator assignments.</p>
+<h2 id="output">Understand the CSV output</h2>
+<p>The main report is saved to your Downloads folder as <code>OneDrive-Site-Collection-Admin-Report.csv</code>.</p>
+<table><thead><tr><th>Column</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>OneDriveOwner</td><td>Owner value returned with the tenant site collection record.</td></tr>
+<tr><td>OneDriveUrl</td><td>URL of the OneDrive site where the match was found.</td></tr>
+<tr><td>TargetUser</td><td>UPN being checked.</td></tr>
+<tr><td>AdminName / AdminEmail / LoginName</td><td>Identity details returned for the matching administrator.</td></tr>
+<tr><td>IsSiteAdmin</td><td>True for each matching record.</td></tr>
+</tbody></table>
+<p>If no match is found, the script creates an empty CSV with the expected column headers. This means no matching administrator was found among the sites that were successfully checked; review the error report before treating the scan as complete.</p>
+<h3 id="errors">Scan errors are separate</h3>
+<p>Sites that fail during connection or administrator lookup are written to <code>OneDrive-Admin-Scan-Errors.csv</code>. Review this file. A failed site is <b>unknown</b>, not a confirmed “No”. The main report is a list of positive matches only.</p>
+<h2 id="scale">Performance and large tenants</h2>
+<p>The script checks OneDrive sites sequentially. Runtime depends on the number of OneDrive sites, authentication latency, service response times and throttling. On large tenants, expect the scan to take time. Run it during an approved maintenance window, avoid launching multiple overlapping scans, and review the error CSV for throttling or transient failures. If the tenant has a very large OneDrive population, consider adding controlled retry logic and checkpointing before scheduling it as an unattended job.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<h3>Access denied when retrieving tenant sites</h3><p>Check that the app registration has the required SharePoint application permissions and admin consent, and that the connection targets the correct tenant admin URL.</p>
+<h3>Access denied on individual OneDrive sites</h3><p>Confirm the app-only permission model is allowed to read the site collection administrator list. The script records the site in the error CSV rather than silently treating it as a non-match.</p>
+<h3>Certificate or authentication errors</h3><p>Verify the PFX path, certificate validity, uploaded public certificate, Client ID, tenant domain and password. The <code>-Tenant</code> value should be a tenant domain such as <code>contoso.onmicrosoft.com</code>, not a URL with <code>https://</code>.</p>
+<h3>No results returned</h3><p>Confirm the target UPN is correct. Then check the error CSV. If there are no errors and the scan completed, the report did not find that user in the Site Collection Administrator lists returned by the service.</p>
+<h2 id="security">Security recommendations</h2>
+<ul><li>Never publish the PFX file, private key, certificate password, client secret or tenant-specific credentials.</li><li>Use a dedicated Entra ID application and grant only the permissions required for the reporting task.</li><li>Store certificates securely and rotate them according to your organization's policy.</li><li>Keep generated CSV reports in an approved location because they reveal privileged access relationships.</li><li>Review the output before using it for access removal or compliance decisions.</li></ul>
+<h2 id="download">Get the script</h2>
+<div class="card"><b>OneDrive Site Collection Administrator Report</b><p>Open the published source, edit a working copy, or download the PowerShell file.</p><div class="actions"><a class="btn primary" href="/scripts/SharePoint/onedrive-site-collection-admin-report.html">View Script</a><a class="btn" href="/M365buddy-script-editor.html?script=%2Fscripts%2FSharePoint%2FOneDrive-SiteCollectionAdmin-Report.ps1">Open in Script Editor</a><a class="btn dark" href="/scripts/SharePoint/OneDrive-SiteCollectionAdmin-Report.ps1" download>Download .PS1</a></div></div>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://pnp.github.io/powershell/cmdlets/Get-PnPTenantSite.html" target="_blank" rel="noopener noreferrer">Get-PnPTenantSite — PnP PowerShell documentation</a></li>
+<li><a href="https://pnp.github.io/powershell/cmdlets/Get-PnPSiteCollectionAdmin.html" target="_blank" rel="noopener noreferrer">Get-PnPSiteCollectionAdmin — PnP PowerShell documentation</a></li>
+<li><a href="https://pnp.github.io/powershell/cmdlets/Connect-PnPOnline.html" target="_blank" rel="noopener noreferrer">Connect-PnPOnline — PnP PowerShell documentation</a></li>
+</ul>
+<footer>M365Buddy · SharePoint Online · OneDrive for Business · PnP PowerShell · <a href="/about/">About M365Buddy</a> · <a href="https://www.youtube.com/@M365buddy" target="_blank" rel="noopener noreferrer">M365Buddy on YouTube</a></footer>
+</article></main>
+<aside class="side right"><b>On this page</b>
+<a href="#overview">Why check admins?</a><a href="#scope">Report scope</a><a href="#prerequisites">Prerequisites</a><a href="#configuration">Configuration</a><a href="#how-it-works">How it works</a><a href="#run">Run the script</a><a href="#output">CSV output</a><a href="#errors">Scan errors</a><a href="#scale">Large tenants</a><a href="#troubleshooting">Troubleshooting</a><a href="#security">Security</a><a href="#download">Get the script</a><a href="#references">References</a></aside>
+</div>
+<script src="/assets/m365-search-index.js?v=20261217-1"></script>
+<script>
+(function(){const input=document.querySelector("[data-m365-search]");if(!input)return;const wrap=input.closest(".m365-search");const box=document.createElement("div");box.className="m365-results";wrap.appendChild(box);const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));function render(){const q=input.value.trim();if(!q){box.classList.remove("show");box.innerHTML="";return;}const hits=window.M365BuddySearch?window.M365BuddySearch.search(q).slice(0,7):[];box.classList.add("show");box.innerHTML=hits.length?hits.map(x=>'<a class="m365-result" href="'+esc(x.url)+'"><span><b>'+esc(x.title)+'</b><small>'+esc(x.description||"")+'</small></span><i>'+esc(x.type)+'</i></a>').join(""):'<div class="m365-result-empty">No matching articles or scripts.</div>';}input.addEventListener("input",render);input.addEventListener("focus",render);input.addEventListener("keydown",e=>{if(e.key==="Enter"&&input.value.trim()){location.href="/search.html?q="+encodeURIComponent(input.value.trim())}if(e.key==="Escape"){input.value="";render()}});document.addEventListener("click",e=>{if(!wrap.contains(e.target))box.classList.remove("show")});document.querySelectorAll(".m365-nav a[data-nav]").forEach(a=>{const p=location.pathname,n=a.dataset.nav;if((n==="home"&&(p==="/"||p.endsWith("/index.html")))||(n==="articles"&&p.startsWith("/articles"))||(n==="scripts"&&p.startsWith("/scripts"))||(n==="community"&&p.startsWith("/community")))a.classList.add("active")})})();
+</script>
+</body></html>
