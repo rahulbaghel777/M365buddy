@@ -59,7 +59,7 @@ function Get-NormalizedIdentity {
             # SharePoint claims logins can look like:
             # i:0#.f|membership|user@contoso.com
             if ($login -match "\\|") {
-                $candidates += ($login -split "\\|")[-1]
+                $candidates += ($login -split '\|')[-1]
             }
             else {
                 $candidates += $login
