@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audit and Remove a User from OneDrive Site Collection Administrators | M365Buddy</title>
+<meta name="description" content="Use PnP PowerShell certificate authentication to find every OneDrive where a user is a Site Collection Administrator, remove only that user, and verify the result.">
+<link rel="canonical" href="https://m365buddy.com/articles/onedrive-sca-audit-and-removal.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="M365Buddy">
+<meta property="og:title" content="Audit and Remove a User from OneDrive Site Collection Administrators | M365Buddy">
+<meta property="og:description" content="A complete, safety-focused PnP PowerShell workflow for tenant-wide OneDrive SCA discovery, targeted removal, and verification.">
+<meta property="og:url" content="https://m365buddy.com/articles/onedrive-sca-audit-and-removal.html">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261022">
+<link rel="stylesheet" href="/assets/m365-common.css?v=20261028-6">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#263b5c;font:13px/1.58 Inter,"Segoe UI",Arial,sans-serif}a{color:#0878ee;text-decoration:none}
+.m365-header{height:62px;background:linear-gradient(105deg,#07346f,#0873c9);position:sticky;top:0;z-index:100;color:#fff}
+.m365-header-inner{height:100%;max-width:1400px;margin:auto;padding:0 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,min(38vw,520px)) minmax(0,1fr);gap:24px;align-items:center}
+.m365-nav{display:flex;align-items:center;gap:2px}.m365-nav a{display:flex;align-items:center;min-height:36px;padding:0 11px;border-radius:8px;color:#fff!important;font-size:13px;font-weight:700}.m365-nav a:hover,.m365-nav a.active{background:rgba(255,255,255,.12)}
+.m365-search{position:relative;width:100%;max-width:520px;justify-self:center}.m365-search input{width:100%;height:36px;border:1px solid rgba(255,255,255,.42);border-radius:9px;background:rgba(255,255,255,.07);color:#fff;padding:0 12px 0 42px;font-size:12px}.m365-search input::placeholder{color:#e3effb}.m365-search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#fff}.m365-search-icon svg{width:100%;height:100%}
+.m365-brand{justify-self:end;color:#fff!important;font-size:23px;font-weight:800;white-space:nowrap}.m365-brand span{color:#9bd3ff}
+.layout{max-width:1400px;margin:18px auto;display:grid;grid-template-columns:220px minmax(0,1fr) 210px;gap:18px;padding:0 18px;align-items:start}
+.side{position:sticky;top:78px;height:max-content;background:#fff;border:1px solid #d7e1ee;border-radius:10px;padding:12px;box-shadow:0 2px 10px rgba(20,55,95,.07)}.side b{display:block;color:#4d6380;font-size:10px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}.side a{display:block;padding:6px 8px;color:#617492;font-size:11.5px;border-radius:7px}.side a:hover{background:#f1f7ff;color:#0878ee}
+.hero,.article{background:#fff;border:1px solid #d7e1ee;border-radius:11px}.hero{padding:22px;margin-bottom:13px}.ey{display:inline-block;background:#edf6ff;border:1px solid #c9e0fa;color:#0878ee;padding:3px 8px;border-radius:999px;font-size:9.5px;font-weight:800}.hero h1{font-size:28px;line-height:1.18;letter-spacing:-.7px;margin:10px 0 7px;color:#071a3d}.sub{color:#617492;font-size:13.5px;margin:0}.byline{margin:7px 0 0;color:#617492;font-size:12px}.tags{margin-top:11px}.tag{display:inline-block;background:#f5f8fc;border:1px solid #d7e1ee;padding:3px 7px;border-radius:6px;font-size:9.5px;color:#617492;margin:0 4px 4px 0}
+.article{padding:24px}.article h2{font-size:19px;line-height:1.25;color:#071a3d;margin:28px 0 8px;scroll-margin-top:75px}.article h3{font-size:14px;color:#071a3d;margin:18px 0 6px}.article p{margin:7px 0}.article ul,.article ol{padding-left:20px}.article li{margin:5px 0}.article code{background:#edf2f7;padding:1px 4px;border-radius:4px;font:11px Consolas,monospace}.article pre{background:#0b1830;color:#e2e8f0;padding:13px;border-radius:7px;overflow:auto;font:11px/1.6 Consolas,monospace}
+.call{padding:11px 13px;border:1px solid #c8def7;background:#eef7ff;border-radius:8px;margin:13px 0}.call.warn{background:#fffbeb;border-color:#fde68a}.call.ok{background:#f0fdf4;border-color:#bbf7d0}.card{background:#f4f8fd;border:1px solid #d7e1ee;border-radius:9px;padding:13px;margin:14px 0}.actions{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.btn{display:inline-block;border:1px solid #d7e1ee;background:#fff;border-radius:6px;padding:7px 10px;font-size:11px;font-weight:750;color:#263b5c}.btn.primary{background:#0878ee;border-color:#0878ee;color:#fff}.btn.dark{background:#172033;border-color:#172033;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:11.5px;margin:12px 0}th,td{border:1px solid #d7e1ee;padding:7px 8px;text-align:left;vertical-align:top}th{background:#f5f8fc;color:#071a3d}footer{margin-top:24px;border-top:1px solid #d7e1ee;padding-top:14px;color:#617492;font-size:10.5px}
+@media(max-width:1150px){.layout{grid-template-columns:minmax(0,1fr) 200px}.left{display:none}}@media(max-width:900px){.layout{grid-template-columns:1fr}.right{display:none}.m365-header{height:auto;padding:7px 0}.m365-header-inner{grid-template-columns:1fr auto;gap:6px 10px;padding:0 14px}.m365-nav{grid-column:1;grid-row:1;flex-wrap:wrap}.m365-brand{grid-column:2;grid-row:1;font-size:18px}.m365-search{grid-column:1/-1;grid-row:2;max-width:none}}@media(max-width:760px){.layout{display:block;margin:12px auto;padding:0 12px}.hero,.article{padding:18px}.hero h1{font-size:24px}}
+</style></head>
+<body>
+<header class="m365-header"><div class="m365-header-inner">
+<nav class="m365-nav" aria-label="Main navigation"><a href="/" data-nav="home">Home</a><a href="/articles/" data-nav="articles">Articles</a><a href="/scripts/" data-nav="scripts">Scripts</a><a href="/community/" data-nav="community">Community</a></nav>
+<div class="m365-search"><span class="m365-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span><input type="search" data-m365-search placeholder="Search M365Buddy..." autocomplete="off" aria-label="Search M365Buddy"></div>
+<a class="m365-brand" href="/">M365<span>Buddy</span></a></div></header>
+<div class="layout">
+<aside class="side left"><b>SharePoint articles</b><a href="/articles/onedrive-site-collection-admin-report.html">OneDrive SCA Discovery</a><a href="/articles/sharepoint-online-site-inventory.html">Site Inventory</a><a href="/articles/sharepoint-recycle-bin-report.html">Recycle Bin Report</a><hr><b>Related resources</b><a href="/articles/entra-id-pnp-certificate-authentication.html">PnP Certificate Authentication</a><a href="/scripts/">All PowerShell Scripts</a></aside>
+<main id="top">
+<section class="hero"><span class="ey">OneDrive for Business · SharePoint Online · PnP PowerShell</span>
+<h1>Audit and Remove a User from OneDrive Site Collection Administrators</h1>
+<p class="byline">By <a href="/about/creator/" style="font-weight:750">Rahul Baghel</a>, creator of M365Buddy · December 2026</p>
+<p class="sub">A practical, two-stage workflow to discover every OneDrive where a user is a Site Collection Administrator, remove only that user's SCA assignment, and verify the outcome across the tenant.</p>
+<div class="tags"><span class="tag">PowerShell 7+</span><span class="tag">PnP.PowerShell</span><span class="tag">Certificate Authentication</span><span class="tag">OneDrive</span><span class="tag">Access Governance</span></div></section>
+<article class="article">
+<div class="card"><b>Complete OneDrive SCA management toolkit</b><p>Run the read-only audit first. Review its confirmed matches, then run the targeted removal script only after approval.</p><div class="actions"><a class="btn primary" href="/scripts/SharePoint/onedrive-sca-management.html">Open both scripts</a><a class="btn" href="/scripts/SharePoint/OneDrive-SCA-Audit.ps1" download>Download audit script</a><a class="btn dark" href="/scripts/SharePoint/OneDrive-SCA-Remove-User.ps1" download>Download removal script</a></div></div>
+<div class="call ok"><b>Safety model:</b> the audit script is read-only. The removal script processes only URLs in the reviewed match CSV, rechecks the target user's current SCA status, removes only the configured target identity, and verifies the result. It does not remove other administrators.</div>
+
+<h2 id="overview">What this workflow does</h2>
+<p>Each OneDrive for Business account is backed by a SharePoint site collection. A OneDrive site can have one or more Site Collection Administrators (SCAs), who have administrative access to that site collection. During offboarding, access reviews, support clean-up, or privileged-access reviews, administrators may need to find where a particular account has been assigned this role.</p>
+<p>Manually opening hundreds or thousands of OneDrive sites is inefficient. This workflow uses PnP PowerShell and certificate-based app-only authentication to enumerate OneDrive site collections, read each site's SCA list, export matches, and then optionally remove one specific user from the matched sites.</p>
+
+<h2 id="scope">Scope and limitations</h2>
+<table><thead><tr><th>This workflow checks or changes</th><th>It does not check or change</th></tr></thead><tbody>
+<tr><td>Direct membership in the OneDrive site's Site Collection Administrator list.</td><td>Ordinary file, folder, library, or list permissions.</td></tr>
+<tr><td>Whether the configured user appears as an SCA on each successfully checked OneDrive.</td><td>Sharing links, Microsoft 365 group membership, or permissions inherited through other groups.</td></tr>
+<tr><td>Optionally removes that one user's SCA assignment from reviewed matching OneDrives.</td><td>Other administrators, the OneDrive owner, or unrelated site permissions.</td></tr>
+<tr><td>Records sites that could not be checked or verified.</td><td>It does not interpret an inaccessible site as a confirmed no-match.</td></tr>
+</tbody></table>
+<div class="call warn"><b>Important:</b> Removing someone from the SCA list does not necessarily remove every form of access they may have to files in that OneDrive. This workflow is specifically for the Site Collection Administrator role.</div>
+
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>PowerShell 7 is recommended.</li>
+<li>PnP.PowerShell installed for the current user: <code>Install-Module PnP.PowerShell -Scope CurrentUser</code>.</li>
+<li>An Entra ID app registration with a certificate uploaded under Certificates &amp; secrets.</li>
+<li>SharePoint API application permission <code>Sites.FullControl.All</code> with admin consent for the app-only operations used by this workflow. Grant permissions in accordance with your organization's security approval process.</li>
+<li>The PFX certificate file and its password, the application Client ID, tenant domain, and SharePoint tenant admin URL.</li>
+<li>Ability for the app to enumerate OneDrive site collections and read or update SCA assignments under your tenant's app-only access configuration.</li>
+</ul>
+<p>Use your own tenant-specific app registration values. Do not copy credentials or certificates into an article, source-control repository, or shared script.</p>
+<p>For certificate setup, see <a href="/articles/entra-id-pnp-certificate-authentication.html">Register an Entra ID App for PnP PowerShell Certificate Authentication</a>.</p>
+<div class="call warn"><b>Permission note:</b> <code>Sites.Read.All</code> is a read permission and is not sufficient for the removal stage. The tested workflow uses the SharePoint <code>Sites.FullControl.All</code> application permission. Treat this as a powerful tenant-wide permission: use a dedicated app, protect the certificate, restrict who can run the script, and review whether the permission is approved for your environment.</div>
+
+<h2 id="workflow">Recommended execution sequence</h2>
+<ol>
+<li><b>Prepare the app and certificate.</b> Confirm the Client ID, tenant domain, certificate path, and required SharePoint application permission.</li>
+<li><b>Run the audit script.</b> Set the target UPN and configuration values, then execute the read-only audit.</li>
+<li><b>Review the CSV outputs.</b> Confirm the target identity and the OneDrive URLs in the matches file. Review all errors separately.</li>
+<li><b>Obtain change approval.</b> Confirm that the target user should lose SCA status on the matched OneDrives.</li>
+<li><b>Run the removal script.</b> Point it to the reviewed matches CSV, set the same target UPN, and enter the explicit confirmation phrase.</li>
+<li><b>Review the removal report.</b> Confirm which sites were successfully removed and verified, already not SCA, failed, or not verified.</li>
+</ol>
+
+<h2 id="configuration">Configure the scripts</h2>
+<p>Update the configuration block in both scripts. Use the same app registration and certificate values.</p>
+<pre>$TenantName = "contoso.onmicrosoft.com"
+$TenantAdminUrl = "https://contoso-admin.sharepoint.com" # Audit script
+$ClientId = "YOUR-ENTRA-APP-CLIENT-ID"
+$CertificatePath = "C:\Certificates\SharePointAutomationCert.pfx"
+$TargetUser = "user@contoso.com"</pre>
+<p>The certificate password is requested as a secure prompt at runtime. The scripts do not store it in the source file.</p>
+<p>In the removal script, the input path defaults to the audit output folder. If you save the CSV elsewhere, update <code>$InputFile</code>. The removal script also has <code>$ExecuteRemoval = $true</code>; set it to <code>$false</code> to perform a dry run that reports which sites would be processed without changing permissions.</p>
+
+<h2 id="audit">Stage 1 — Discover where the user is an SCA</h2>
+<p>Run the audit script:</p>
+<pre>Install-Module PnP.PowerShell -Scope CurrentUser
+.\OneDrive-SCA-Audit.ps1</pre>
+<p>The script connects to the SharePoint tenant admin endpoint, retrieves OneDrive site collections using <code>Get-PnPTenantSite -IncludeOneDriveSites</code>, then connects to each OneDrive and reads the actual administrator list with <code>Get-PnPSiteCollectionAdmin</code>.</p>
+<p>Identity matching checks the user's email, UPN, and the email portion of a SharePoint membership claim login. The script retries failed site checks and periodically saves a checkpoint file for long-running tenant scans.</p>
+
+<h3>Audit output files</h3>
+<table><thead><tr><th>File</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>OneDrive-SCA-Full-Audit.csv</code></td><td>Every OneDrive processed, including confirmed no-match results and errors.</td></tr>
+<tr><td><code>OneDrive-SCA-Matches.csv</code></td><td>Only confirmed OneDrives where the target user was found as an SCA. This is the input for the removal stage.</td></tr>
+<tr><td><code>OneDrive-SCA-Errors.csv</code></td><td>Sites that could not be checked after retries. These remain unverified.</td></tr>
+<tr><td><code>OneDrive-SCA-Checkpoint.csv</code></td><td>Periodic progress snapshot during the audit.</td></tr>
+</tbody></table>
+<div class="call warn"><b>Do not skip error review.</b> A site in the error CSV is unknown. It is not evidence that the user is absent. Resolve or separately investigate errors before declaring the tenant-wide audit complete.</div>
+
+<h2 id="removal">Stage 2 — Remove only the target user</h2>
+<p>After reviewing and approving the matches CSV, run the removal script:</p>
+<pre>.\OneDrive-SCA-Remove-User.ps1</pre>
+<p>The script filters the CSV to rows with <code>MATCH - SCA FOUND</code>, the configured target UPN, and a OneDrive personal-site URL. It deduplicates the URLs and re-reads the current SCA list before making any change. If the user is no longer an SCA, the site is reported as <code>Already Not SCA</code>.</p>
+<p>When the target is still listed and execution is enabled, the script runs:</p>
+<pre>Remove-PnPSiteCollectionAdmin -Owners @($TargetUser) -Connection $Connection</pre>
+<p>The <code>-Owners</code> parameter contains only the target account. PnP documents that existing SCAs not included in this command remain Site Collection Administrators. The script then reads the SCA list again to verify the target is absent.</p>
+<div class="call ok"><b>Other administrators are preserved.</b> Do not replace the targeted <code>-Owners</code> argument with the entire administrator list. Never pipe all returned administrators into the removal cmdlet unless you intentionally want to remove all of them.</div>
+
+<h2 id="removal-output">Removal report and status meanings</h2>
+<p>The removal script writes <code>OneDrive-SCA-Removal-Results.csv</code> after each site, so completed work is retained if the run is interrupted.</p>
+<table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Successfully Removed - Verified</td><td>The removal command completed and a subsequent SCA lookup did not find the target.</td></tr>
+<tr><td>Already Not SCA</td><td>The target was not in the current SCA list when the site was rechecked.</td></tr>
+<tr><td>Dry Run - Removal Required</td><td>The target was found, but execution was disabled and no change was made.</td></tr>
+<tr><td>Removal Not Verified</td><td>The command ran, but the post-removal check still found the target.</td></tr>
+<tr><td>Failed</td><td>The site could not be processed after the configured retries. Review the error details.</td></tr>
+</tbody></table>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+<h3>403 Forbidden when connecting to a OneDrive</h3><p>Confirm that the script uses the intended app Client ID and matching certificate, that SharePoint application permission consent is granted, and that the connection is using the SharePoint resource. A tenant-wide permission configured in Entra does not prove that the current script is using that app or token. Keep failed sites in the error report; do not classify them as no-match.</p>
+<h3>Tenant site enumeration returns no OneDrives</h3><p>Check the tenant admin URL, tenant domain, app permissions, and whether the tenant site enumeration call succeeds. The script uses the documented <code>-IncludeOneDriveSites</code> switch and personal-site URL filter.</p>
+<h3>Certificate or authentication error</h3><p>Check the PFX file path, certificate validity, public certificate uploaded to the app registration, Client ID, tenant domain, and password. The tenant value should be a tenant domain such as <code>contoso.onmicrosoft.com</code>, not a URL.</p>
+<h3>Removal fails or is not verified</h3><p>Review the per-site error details, confirm the target identity shown in the audit CSV, and rerun the audit for that site. Do not repeatedly retry a removal without understanding the error. The script does not attempt to remove other SCA entries to work around a failure.</p>
+<h3>Long-running scan or throttling</h3><p>The audit processes OneDrives sequentially and retries each site a limited number of times. Large tenants can take a while. Run during an approved window, avoid overlapping scans, and inspect checkpoint and error files.</p>
+
+<h2 id="security">Security and operational safeguards</h2>
+<ul>
+<li>Use a dedicated app registration and secure the PFX private key and password.</li>
+<li>Do not commit tenant credentials, PFX files, private keys, passwords, or live user-specific audit results to source control.</li>
+<li>Use the audit stage before any removal. Review the matches CSV and obtain the appropriate change approval.</li>
+<li>Keep the error and removal reports in an approved, access-controlled location.</li>
+<li>Use the highest-privilege permission only when approved and required; review the app permission periodically.</li>
+<li>Test the workflow on a controlled OneDrive before applying it at tenant scale.</li>
+<li>Keep a copy of the pre-change audit report for change evidence and rollback planning.</li>
+</ul>
+
+<h2 id="download">Download the scripts</h2>
+<div class="card"><b>OneDrive SCA Audit and Removal</b><p>Both scripts are published as separate PowerShell files. The script viewer lets you switch between them, copy the source, or download each file.</p><div class="actions"><a class="btn primary" href="/scripts/SharePoint/onedrive-sca-management.html">Open script viewer</a><a class="btn" href="/scripts/SharePoint/OneDrive-SCA-Audit.ps1" download>Audit .PS1</a><a class="btn dark" href="/scripts/SharePoint/OneDrive-SCA-Remove-User.ps1" download>Removal .PS1</a></div></div>
+
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://pnp.github.io/powershell/cmdlets/Get-PnPTenantSite.html" target="_blank" rel="noopener noreferrer">Get-PnPTenantSite — PnP PowerShell</a></li>
+<li><a href="https://pnp.github.io/powershell/cmdlets/Get-PnPSiteCollectionAdmin.html" target="_blank" rel="noopener noreferrer">Get-PnPSiteCollectionAdmin — PnP PowerShell</a></li>
+<li><a href="https://pnp.github.io/powershell/cmdlets/Remove-PnPSiteCollectionAdmin.html" target="_blank" rel="noopener noreferrer">Remove-PnPSiteCollectionAdmin — PnP PowerShell</a></li>
+</ul>
+<footer>© 2026 M365Buddy. This article and scripts are provided as an operational starting point. Validate them in your tenant, follow your organization's change process, and review the current PnP PowerShell documentation before production use.</footer>
+</article></main>
+<aside class="side right"><b>In this guide</b><a href="#overview">Overview</a><a href="#scope">Scope</a><a href="#prerequisites">Prerequisites</a><a href="#workflow">Workflow</a><a href="#audit">Audit stage</a><a href="#removal">Removal stage</a><a href="#removal-output">Results</a><a href="#troubleshooting">Troubleshooting</a><a href="#security">Security</a><hr><b>Scripts</b><a href="/scripts/SharePoint/onedrive-sca-management.html">Open script viewer</a><a href="/scripts/">All scripts</a></aside>
+</div>
+<script src="/assets/m365-search-index.js?v=20261218-1"></script>
+<script>
+(function(){
+ const input=document.querySelector("[data-m365-search]"),wrap=input.closest(".m365-search"),box=document.createElement("div");box.className="m365-results";wrap.appendChild(box);
+ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ function render(){const q=input.value.trim();if(!q){box.classList.remove("show");box.innerHTML="";return;}const hits=window.M365BuddySearch?window.M365BuddySearch.search(q).slice(0,7):[];box.classList.add("show");box.innerHTML=hits.length?hits.map(x=>'<a class="m365-result" href="'+esc(x.url)+'"><span><b>'+esc(x.title)+'</b><small>'+esc(x.description||"")+'</small></span><i>'+esc(x.type)+'</i></a>').join(""):'<div class="m365-result-empty">No matching articles or scripts.</div>';}
+ input.addEventListener("input",render);input.addEventListener("focus",render);input.addEventListener("keydown",e=>{if(e.key==="Enter"&&input.value.trim())location.href="/search.html?q="+encodeURIComponent(input.value.trim());if(e.key==="Escape"){input.value="";render();}});
+ document.addEventListener("click",e=>{if(!wrap.contains(e.target))box.classList.remove("show")});
+ document.querySelectorAll(".m365-nav a[data-nav]").forEach(a=>{const p=location.pathname,n=a.dataset.nav;if((n==="home"&&(p==="/"||p.endsWith("/index.html")))||(n==="articles"&&p.startsWith("/articles"))||(n==="scripts"&&p.startsWith("/scripts"))||(n==="community"&&p.startsWith("/community")))a.classList.add("active")});
+})();
+</script></body></html>
